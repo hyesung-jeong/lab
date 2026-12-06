@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>try{localStorage.setItem('lab_tk','TQQQ')}catch(e){}</script>
-<title>트레이딩 랩 TQQQ v28.5</title>
+<title>트레이딩 랩 TQQQ v28.6</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>:root{--bg:#0A1428;--p1:#0E1A33;--p2:#13223F;--p3:#16264A;--ln:#24365C;--ln2:#1A2A4A;--bd:#2F4675;--tx:#E8EEF8;--t2:#B7C4DC;--t3:#9AABC9;--t4:#5E7299;--ac:#5AA9FF;--ac2:#7CC4FF;--acb:#1B3A70;--or:#F2A24A;--gr:#7FD69A;--rd:#FF8A7A;--rd2:#E0645A;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -118,7 +118,7 @@ tr.clk:hover td{background:var(--p3)}tr.clk.on td{background:var(--acb)}
 .rshelp{width:100%;margin-top:2px}.rshelp summary{cursor:pointer;color:var(--ac2);font-size:11px;list-style:none;display:inline}.rshelp summary::-webkit-details-marker{display:none}.rshelp[open]{background:var(--p2);border:1px solid var(--ln);border-radius:6px;padding:4px 8px}
 </style></head>
 <body>
-<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#1f6f43">TQQQ</span> <span class="ver">v28.5</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
+<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#1f6f43">TQQQ</span> <span class="ver">v28.6</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
 <div class="hdr-r"><span id="datadate" class="mono"></span><span id="sync">☁</span><button class="btn sm" data-act="cloud" title="이 기기의 설정·프리셋·실전·최적화 기록을 클라우드에 올려요. 다른 기기는 새로고침하면 받아요">☁ 전체 저장</button></div></header>
 <main id="app"></main>
 <script type="text/plain" id="fast-src">// ===== 최적화용 경량 엔진 (Web Worker) — 사이트 엔진과 연도별 수익률·MDD 동일 =====
@@ -686,6 +686,8 @@ function runThree(rows, P){
       const seed=trunc2(Math.min(base*w,cash)+EPS3); seedV=seed;
       const bRate=tier<=MODES[cm].buy.length?MODES[cm].buy[tier-1]:MODES[cm].buy[MODES[cm].buy.length-1];
       buyTarget=trunc2(prevClose*(1+bRate)+EPS3);
+      if(P.nbs && buyTarget>0 && inv.length){ let mocd=0, mwt=Infinity; inv.forEach(p=>{ const pt=p.tier, pm=(p.mode in MODES)?p.mode:"Middle"; const sl=MODES[pm].sell, sr=pt<=sl.length?sl[pt-1]:sl[sl.length-1]; const st=Math.ceil(p.bp*(1+sr)*100-EPS3)/100; if(st<mwt) mwt=st; const hv=MODES[pm].hold, tc=Array.isArray(hv)?(pt<=hv.length?hv[pt-1]:hv[hv.length-1]):hv; if(p.days+1>=tc) mocd++; });
+        if(mocd>0 && P.mocb===false) buyTarget=0; else buyTarget=Math.min(buyTarget, Math.round((mwt-0.01)*100)/100); } // 시트 '매도날 매수X': 주문가를 보유분 최저 매도목표−0.01로 제한, MOC날은 'MOC날 매수' 켜야 매수
       if(buyTarget>0) buyQty=Math.floor(seed/buyTarget);
     }
     let cf=0, pl=0; const newInv=[];
@@ -701,7 +703,7 @@ function runThree(rows, P){
       else newInv.push(p);
     });
     const soldT=newInv.length<inv.length; inv=newInv;
-    if(buyQty>0 && close<=buyTarget && !(P.nbs && soldT)){ if(P.xr && tier<wlist.length && !MODES[cm].fix){ const bot=Math.floor(buyTarget*(1+P.xr)*100+EPS3)/100, xn=P.xn||4, q0=buyQty; const fq=Math.floor((seedV/bot-seedV/buyTarget)/xn); if(fq>0) for(let k=1;k<xn;k++){ const pz=seedV/(q0+k*fq); if(pz>=bot&&pz>=close) buyQty+=fq; else break; } } // 추가 주문(시트 FIXODC)
+    if(buyQty>0 && close<=buyTarget){ if(P.xr && tier<wlist.length && !MODES[cm].fix){ const bot=Math.floor(buyTarget*(1+P.xr)*100+EPS3)/100, xn=P.xn||4, q0=buyQty; const fq=Math.floor((seedV/bot-seedV/buyTarget)/xn); if(fq>0) for(let k=1;k<xn;k++){ const pz=seedV/(q0+k*fq); if(pz>=bot&&pz>=close) buyQty+=fq; else break; } } // 추가 주문(시트 FIXODC)
       const gross=buyQty*close; const cost=gross+gross*FEE_BUY;
       if(cost<=cash){ cf-=cost; inv.push({bp:close,qty:buyQty,cost:cost,mode:cm,tier:tier,days:0});
         tlog.push({ymd:rows[i][0],act:'매수',tier:'T'+tier,mode:MODE_KO[cm]||cm,reason:'매수',qty:buyQty,price:close,amt:cost}); } }
@@ -1936,7 +1938,7 @@ function engineP(type, p, cap, fee) {
   if (type === 'dual') return { nAtk: +p.nAtk, holdA: +p.holdA, atkBuy: +p.atkBuy, atkBuyNeg: +(p.atkBuyNeg ?? -0.1), sellA: +p.sellA, nDef: +p.nDef, defHold: +p.defHold, defBuy1: +p.defBuy1, defBuy2: +p.defBuy2, defSell: +p.defSell, maN: +p.maN, atkW: p.atkW || '', defW: p.defW || '', initCap: cap, fee };
   const st = {}; ['SF', 'Middle', 'AG'].forEach(m => { const t = p[m], n = +t.n; const ext = (a, d) => { const r = []; for (let i = 0; i < n; i++) r.push(+(a[i] ?? a[a.length - 1] ?? d)); return r; };
     st[m] = { buy: ext(t.buy, 0).map(v => v / 100), sell: ext(t.sell, 0).map(v => v / 100), hold: ext(t.hold, 1), weight: ext(t.weight, 0).map(v => v / 100), comp_rate: p.comp / 100, loss_rate: p.loss / 100, fix: !!t.fix }; });
-  return { settings: st, rsiMin: +p.rsiMin, rsiMax: +p.rsiMax, modeMethod: p.modeMethod, maN: +p.maN || 120, cyc: +p.cyc || 1, simple: !!p.simple, xr: (+p.xr || 0) / 100, xn: +p.xn || 4, nbs: !!p.nbs, initCap: cap, fee };
+  return { settings: st, rsiMin: +p.rsiMin, rsiMax: +p.rsiMax, modeMethod: p.modeMethod, maN: +p.maN || 120, cyc: +p.cyc || 1, simple: !!p.simple, xr: (+p.xr || 0) / 100, xn: +p.xn || 4, nbs: !!p.nbs, mocb: p.mocb !== false, initCap: cap, fee };
 }
 function runEngine(type, P, rows) { rows = rows || DATA; return type === 'dongpa' ? runDongpa(rows, P) : type === 'dual' ? runDual(rows, P) : runThree(rows, P); }
 function presetSummary(type, p) {
@@ -2148,7 +2150,7 @@ function fastOnMessage(msg) {
 }
 
 // ===== 앱 공통: 상태·저장·입력·유틸 =====
-const APP_VER = 'v28.5';
+const APP_VER = 'v28.6';
 const LS_KEY = TK === 'SOXL' ? 'tlab_state_v1' : 'tlab_' + TK.toLowerCase() + '_state_v1';
 const SUPABASE_URL = 'https://geknetdxopjpyuhpmyyp.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdla25ldGR4b3BqcHl1aHBteXlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMwMjgzMzEsImV4cCI6MjA5ODYwNDMzMX0.bii7QeV2iVqr4FDVv3caLcz6a5Qob4hly5OHtb6Lccc';
@@ -2415,7 +2417,7 @@ function paramPanel(slot) {
     ${pc && !ct ? `<label class="f">${mo ? '모멘텀 일수' : '이평 일수'}${numInput({ v: p.maN, step: 1, attrs: `data-sp="${sid}" data-k="maN"` })}</label>` : ''}
     <label class="f">${mo ? '바닥 미만%' : ma || ct ? '바닥 이격%' : 'RSI 바닥'}${numInput({ v: p.rsiMin, step: pc ? 0.25 : 1, neg: pc, attrs: `data-sp="${sid}" data-k="rsiMin"` })}</label>
     <label class="f">${mo ? '천장 초과%' : ma || ct ? '천장 이격%' : 'RSI 천장'}${numInput({ v: p.rsiMax, step: pc ? 0.25 : 1, neg: pc, attrs: `data-sp="${sid}" data-k="rsiMax"` })}</label>
-    <label class="f">복리 반영%${numInput({ v: p.comp, step: 1, attrs: `data-sp="${sid}" data-k="comp"` })}</label><label class="f">손실 반영%${numInput({ v: p.loss, step: 1, attrs: `data-sp="${sid}" data-k="loss"` })}</label><label class="f" title="이 거래일 수마다 그동안 실현손익 합에 복리/손실 반영% 적용 (시트의 투자금 갱신 주기, 1 = 매일)">갱신 주기(일)${numInput({ v: p.cyc || 1, step: 1, attrs: `data-sp="${sid}" data-k="cyc"` })}</label><label class="f" title="0 = 끔. 예 -20: 주문가 아래 -20% 범위까지 추가 LOC 주문 (시트의 추가 매수 범위, 정량매수 해제와 같음). 마지막 티어는 추가 주문 없음">추가주문 범위%${numInput({ v: p.xr || 0, step: 1, neg: true, attrs: `data-sp="${sid}" data-k="xr"` })}</label><label class="f" title="기본 주문 포함 주문 건수 (시트의 추가 주문 건수 고정)">추가주문 건수${numInput({ v: p.xn || 4, step: 1, attrs: `data-sp="${sid}" data-k="xn"` })}</label><label class="f" title="그날 매도(익절·손절)가 하나라도 있으면 그날은 매수하지 않음"><input type="checkbox" data-sp="${sid}" data-k="nbs" ${p.nbs ? 'checked' : ''}> 매도날 매수 금지</label></div>`;
+    <label class="f">복리 반영%${numInput({ v: p.comp, step: 1, attrs: `data-sp="${sid}" data-k="comp"` })}</label><label class="f">손실 반영%${numInput({ v: p.loss, step: 1, attrs: `data-sp="${sid}" data-k="loss"` })}</label><label class="f" title="이 거래일 수마다 그동안 실현손익 합에 복리/손실 반영% 적용 (시트의 투자금 갱신 주기, 1 = 매일)">갱신 주기(일)${numInput({ v: p.cyc || 1, step: 1, attrs: `data-sp="${sid}" data-k="cyc"` })}</label><label class="f" title="0 = 끔. 예 -20: 주문가 아래 -20% 범위까지 추가 LOC 주문 (시트의 추가 매수 범위, 정량매수 해제와 같음). 마지막 티어는 추가 주문 없음">추가주문 범위%${numInput({ v: p.xr || 0, step: 1, neg: true, attrs: `data-sp="${sid}" data-k="xr"` })}</label><label class="f" title="기본 주문 포함 주문 건수 (시트의 추가 주문 건수 고정)">추가주문 건수${numInput({ v: p.xn || 4, step: 1, attrs: `data-sp="${sid}" data-k="xn"` })}</label><label class="f" title="시트의 '매도날 매수X': 매수 주문가를 보유분 중 가장 낮은 매도목표가−0.01 이하로 제한 (같은 날 익절과 매수가 겹치지 않게)"><input type="checkbox" data-sp="${sid}" data-k="nbs" ${p.nbs ? 'checked' : ''}> 매도날 매수X</label><label class="f" title="시트의 'MOC날 매수': 매도날 매수X를 켰을 때, 손절일수가 차서 MOC 매도하는 날에도 매수할지"><input type="checkbox" data-sp="${sid}" data-k="mocb" ${p.mocb !== false ? 'checked' : ''}> MOC날 매수</label></div>`;
   h += '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:5px">';
   for (const m of ['SF', 'Middle', 'AG']) { const t = p[m]; const n = +t.n; const ws = t.weight.slice(0, n).reduce((a, b) => a + +b, 0);
     h += `<div style="min-width:0"><div class="row" style="gap:4px"><span class="chip m-${m}">${p.modeMethod === 'reg' ? { SF: '안정', Middle: '승부', AG: '위험' }[m] : MODE_KO[m]}</span><span class="small muted">분할</span>${numInput({ v: n, step: 1, w: '54px', attrs: `data-sp="${sid}" data-k="${m}.n" data-struct="1"` })}<span class="small ${Math.abs(ws - 100) > 0.01 ? 'orc' : 'dim'}">비중합 ${+ws.toFixed(2)}%</span></div>
