@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>(function(){try{var h=location.hash.toLowerCase();if(h==='#tqqq')localStorage.setItem('lab_tk','TQQQ');else if(h==='#usd')localStorage.setItem('lab_tk','USD');else if(h==='#soxl')localStorage.setItem('lab_tk','SOXL');var k=localStorage.getItem('lab_tk');if(k==='TQQQ')location.replace('tqqq/');else if(k==='USD')location.replace('usd/');}catch(e){}})();</script>
-<title>트레이딩 랩 v28.47</title>
+<title>트레이딩 랩 v28.48</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>:root{--bg:#0A1428;--p1:#0E1A33;--p2:#13223F;--p3:#16264A;--ln:#24365C;--ln2:#1A2A4A;--bd:#2F4675;--tx:#E8EEF8;--t2:#B7C4DC;--t3:#9AABC9;--t4:#5E7299;--ac:#5AA9FF;--ac2:#7CC4FF;--acb:#1B3A70;--or:#F2A24A;--gr:#7FD69A;--rd:#FF8A7A;--rd2:#E0645A;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -118,7 +118,7 @@ tr.clk:hover td{background:var(--p3)}tr.clk.on td{background:var(--acb)}
 .rshelp{width:100%;margin-top:2px}.rshelp summary{cursor:pointer;color:var(--ac2);font-size:11px;list-style:none;display:inline}.rshelp summary::-webkit-details-marker{display:none}.rshelp[open]{background:var(--p2);border:1px solid var(--ln);border-radius:6px;padding:4px 8px}
 </style></head>
 <body>
-<header><div class="brand"><i></i>트레이딩 랩 <span class="ver">v28.47</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
+<header><div class="brand"><i></i>트레이딩 랩 <span class="ver">v28.48</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
 <div class="hdr-r"><span id="datadate" class="mono"></span><span id="sync">☁</span><button class="btn sm" data-act="cloud" title="이 기기의 설정·프리셋·실전·최적화 기록을 클라우드에 올려요. 다른 기기는 새로고침하면 받아요">☁ 전체 저장</button></div></header>
 <main id="app"></main>
 <script type="text/plain" id="fast-src">// ===== 최적화용 경량 엔진 (Web Worker) — 사이트 엔진과 연도별 수익률·MDD 동일 =====
@@ -2182,7 +2182,7 @@ function fastOnMessage(msg) {
 }
 
 // ===== 앱 공통: 상태·저장·입력·유틸 =====
-const APP_VER = 'v28.47';
+const APP_VER = 'v28.48';
 const LS_KEY = TK === 'SOXL' ? 'tlab_state_v1' : 'tlab_' + TK.toLowerCase() + '_state_v1';
 const SUPABASE_URL = 'https://geknetdxopjpyuhpmyyp.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdla25ldGR4b3BqcHl1aHBteXlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMwMjgzMzEsImV4cCI6MjA5ODYwNDMzMX0.bii7QeV2iVqr4FDVv3caLcz6a5Qob4hly5OHtb6Lccc';
@@ -2899,10 +2899,10 @@ function wRsiSeries(ci) { const W = []; let key = null;
 function renderRsiW() {
   const T2 = TK === 'USD' ? 'USD' : 'TQQQ', A = wRsiSeries(2), B = wRsiSeries(5), Q = wRsiSeries(8), bm = new Map(B.map(x => [x[0], x])), am = new Map(A.map(x => [x[0], x])), qm = new Map(Q.map(x => [x[0], x]));
   const keys = [...new Set(A.map(x => x[0]).concat(B.map(x => x[0]), Q.map(x => x[0])))].sort(); const years = [...new Set(keys.map(k => 2000 + +k.slice(0, 2)))].sort((a, b) => b - a);
-  const y = years.includes(ST.rsiY) ? ST.rsiY : years[0]; const rows = keys.filter(k => 2000 + +k.slice(0, 2) === y);
+  const y = years.includes(ST.rsiY) ? ST.rsiY : 0; const rows = y ? keys.filter(k => 2000 + +k.slice(0, 2) === y) : keys.filter(k => [am, bm, qm].some(m => { const x = m.get(k); return x && x[2] != null; })); /* v28.48: 기본 = 전체 연도 (최신이 위) */
   const cell = v => v == null ? '<td class="dim">—</td>' : `<td style="font-weight:600;${v <= 35 ? 'color:#4ade80;background:rgba(74,222,128,.12)' : v >= 70 ? 'color:#f87171;background:rgba(248,113,113,.12)' : ''}">${v.toFixed(1)}</td>`;
   const md = k => k.slice(2, 4) + '/' + k.slice(4, 6);
-  const tbl = `<table class="t"><tr><th class="l">주 (마지막 거래일)</th><th>SOXL 종가</th><th>SOXL RSI</th><th>${T2} 종가</th><th>${T2} RSI</th><th>QQQ 종가</th><th>QQQ RSI</th></tr>${rows.slice().reverse().map(k => { const a = am.get(k), b = bm.get(k), q = qm.get(k); return `<tr><td class="l">${md(k)}</td><td>${a ? a[1].toFixed(2) : '—'}</td>${cell(a && a[2])}<td>${b ? b[1].toFixed(2) : '—'}</td>${cell(b && b[2])}<td>${q ? q[1].toFixed(2) : '—'}</td>${cell(q && q[2])}</tr>`; }).join('')}</table>`;
+  const tbl = `<table class="t"><tr><th class="l">주 (마지막 거래일)</th><th>SOXL 종가</th><th>SOXL RSI</th><th>${T2} 종가</th><th>${T2} RSI</th><th>QQQ 종가</th><th>QQQ RSI</th></tr>${rows.slice().reverse().map(k => { const a = am.get(k), b = bm.get(k), q = qm.get(k); return `<tr${!y && k.slice(2, 6) <= '0107' ? ' style="border-top:2px solid var(--ln)"' : ''}><td class="l">${y ? md(k) : '20' + k.slice(0, 2) + '/' + md(k)}</td><td>${a ? a[1].toFixed(2) : '—'}</td>${cell(a && a[2])}<td>${b ? b[1].toFixed(2) : '—'}</td>${cell(b && b[2])}<td>${q ? q[1].toFixed(2) : '—'}</td>${cell(q && q[2])}</tr>`; }).join('')}</table>`;
   const sigTbl = (S, nm) => { const ev = []; let prev = false; S.forEach((x, i) => { const b = x[2] != null && x[2] <= 35; if (b && !prev) ev.push(i); prev = b; });
     const f = (i, k) => i + k < S.length ? (S[i + k][1] / S[i][1] - 1) * 100 : null, pc = v => v == null ? '<td class="dim">—</td>' : `<td class="${v >= 0 ? 'pos' : 'neg'}">${v >= 0 ? '+' : ''}${v.toFixed(1)}</td>`;
     const body = ev.slice().reverse().map(i => { const fut = S.slice(i, i + 53).map(x => x[1]), mn = Math.min(...fut); const k = S[i][0]; return `<tr><td class="l">20${k.slice(0, 2)}-${k.slice(2, 4)}-${k.slice(4, 6)}</td><td>${S[i][1].toFixed(2)}</td><td>${S[i][2].toFixed(1)}</td>${pc(f(i, 4))}${pc(f(i, 13))}${pc(f(i, 26))}${pc(f(i, 52))}${pc((mn / S[i][1] - 1) * 100)}</tr>`; }).join('');
@@ -2910,7 +2910,7 @@ function renderRsiW() {
   const la = A[A.length - 1], lb = B[B.length - 1], lq = Q[Q.length - 1];
   return `<div class="sec"><h3>주간 RSI <span class="small dim">기준: 주봉 종가(그 주 마지막 거래일) · Wilder 14 · 각 종목 자기 주가 · <span style="color:#4ade80">35 이하</span> 과매도 / <span style="color:#f87171">70 이상</span> 과열</span></h3>
     <div class="grid" style="grid-template-columns:repeat(3,minmax(0,220px));gap:6px;margin-bottom:6px"><div class="kpi"><div class="k">SOXL 주간 RSI (${md(la[0])})</div><div class="v">${la[2].toFixed(1)}</div></div><div class="kpi"><div class="k">${T2} 주간 RSI (${md(lb[0])})</div><div class="v">${lb[2].toFixed(1)}</div></div><div class="kpi"><div class="k">QQQ 주간 RSI (${md(lq[0])})</div><div class="v">${lq[2].toFixed(1)}</div></div></div>
-    <div style="margin-bottom:4px">연도 <select class="in" style="width:auto;display:inline-block" onchange="ST.rsiY=+this.value;saveLocal();render()">${years.map(v => `<option value="${v}" ${v === y ? 'selected' : ''}>${v}</option>`).join('')}</select> <span class="small dim">최근 주가 위</span></div>${tbl}</div>
+    <div style="margin-bottom:4px">연도 <select class="in" style="width:auto;display:inline-block" onchange="ST.rsiY=+this.value;saveLocal();render()"><option value="0" ${!y ? 'selected' : ''}>전체</option>${years.map(v => `<option value="${v}" ${v === y ? 'selected' : ''}>${v}</option>`).join('')}</select> <span class="small dim">최근 주가 위</span></div>${tbl}</div>
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:8px">${sigTbl(A, 'SOXL')}${sigTbl(B, T2)}${sigTbl(Q, 'QQQ')}</div>`; }
 function renderSig() {
   const c = sigCfg(), R = sigCompute(), S = R.S, Q = R.Q; const ss = sigStatus(S, c.soxxThr), qs = sigStatus(Q, c.qqqThr); const n = R.sk.length - 1, K = R.sk[n], D = R.sd[n], Kp = R.sk[n - 1], Dp = R.sd[n - 1];
