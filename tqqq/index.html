@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>try{localStorage.setItem('lab_tk','TQQQ')}catch(e){}</script>
-<title>트레이딩 랩 TQQQ v28.45</title>
+<title>트레이딩 랩 TQQQ v28.46</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>:root{--bg:#0A1428;--p1:#0E1A33;--p2:#13223F;--p3:#16264A;--ln:#24365C;--ln2:#1A2A4A;--bd:#2F4675;--tx:#E8EEF8;--t2:#B7C4DC;--t3:#9AABC9;--t4:#5E7299;--ac:#5AA9FF;--ac2:#7CC4FF;--acb:#1B3A70;--or:#F2A24A;--gr:#7FD69A;--rd:#FF8A7A;--rd2:#E0645A;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -118,7 +118,7 @@ tr.clk:hover td{background:var(--p3)}tr.clk.on td{background:var(--acb)}
 .rshelp{width:100%;margin-top:2px}.rshelp summary{cursor:pointer;color:var(--ac2);font-size:11px;list-style:none;display:inline}.rshelp summary::-webkit-details-marker{display:none}.rshelp[open]{background:var(--p2);border:1px solid var(--ln);border-radius:6px;padding:4px 8px}
 </style></head>
 <body>
-<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#1f6f43">TQQQ</span> <span class="ver">v28.45</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
+<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#1f6f43">TQQQ</span> <span class="ver">v28.46</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
 <div class="hdr-r"><span id="datadate" class="mono"></span><span id="sync">☁</span><button class="btn sm" data-act="cloud" title="이 기기의 설정·프리셋·실전·최적화 기록을 클라우드에 올려요. 다른 기기는 새로고침하면 받아요">☁ 전체 저장</button></div></header>
 <main id="app"></main>
 <script type="text/plain" id="fast-src">// ===== 최적화용 경량 엔진 (Web Worker) — 사이트 엔진과 연도별 수익률·MDD 동일 =====
@@ -2183,7 +2183,7 @@ function fastOnMessage(msg) {
 }
 
 // ===== 앱 공통: 상태·저장·입력·유틸 =====
-const APP_VER = 'v28.45';
+const APP_VER = 'v28.46';
 const LS_KEY = TK === 'SOXL' ? 'tlab_state_v1' : 'tlab_' + TK.toLowerCase() + '_state_v1';
 const SUPABASE_URL = 'https://geknetdxopjpyuhpmyyp.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdla25ldGR4b3BqcHl1aHBteXlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMwMjgzMzEsImV4cCI6MjA5ODYwNDMzMX0.bii7QeV2iVqr4FDVv3caLcz6a5Qob4hly5OHtb6Lccc';
@@ -2890,6 +2890,29 @@ function bearHtml() {
     <div class="tw" style="margin-top:6px;max-height:300px;overflow-y:auto"><table class="t"><tr><th class="l">고점일</th><th class="l">확정일</th><th>RSI(252)</th><th>고점 종가</th><th>확정일 종가</th><th>확정 후 20일</th><th>60일</th><th>120일</th><th>120일 내 최저</th></tr>${rows}</table></div>
     <div class="small dim">차트에는 고점 자리에 <span style="color:#F87171">▼</span>로 표시됩니다(실제로 알 수 있는 날은 확정일). 저점용 Bull 신호는 이후 추가 하락이 잦아 넣지 않았습니다.</div></div>`;
 }
+// ===== v28.46: 주간 RSI 탭 — 기준: 주봉 종가(그 주 마지막 거래일) · Wilder 14 (SOXL·TQQQ 각자 자기 주가) =====
+function wRsiSeries(ci) { const W = []; let key = null;
+  for (const r of PRICES) { const c = r[ci]; if (c == null) continue; const d = new Date(Date.UTC(2000 + +r[0].slice(0, 2), +r[0].slice(2, 4) - 1, +r[0].slice(4, 6))); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); const k = d.getTime();
+    if (k === key) W[W.length - 1] = [r[0], c]; else { W.push([r[0], c]); key = k; } }
+  const n = W.length, R = new Array(n).fill(null); if (n > 15) { let g = 0, l = 0; for (let i = 1; i <= 14; i++) { const d = W[i][1] - W[i - 1][1]; g += Math.max(d, 0); l += Math.max(-d, 0); } g /= 14; l /= 14; R[14] = l ? 100 - 100 / (1 + g / l) : 100;
+    for (let i = 15; i < n; i++) { const d = W[i][1] - W[i - 1][1]; g = (g * 13 + Math.max(d, 0)) / 14; l = (l * 13 + Math.max(-d, 0)) / 14; R[i] = l ? 100 - 100 / (1 + g / l) : 100; } }
+  return W.map((w, i) => [w[0], w[1], R[i]]); }
+function renderRsiW() {
+  const T2 = TK === 'USD' ? 'USD' : 'TQQQ', A = wRsiSeries(2), B = wRsiSeries(5), bm = new Map(B.map(x => [x[0], x])), am = new Map(A.map(x => [x[0], x]));
+  const keys = [...new Set(A.map(x => x[0]).concat(B.map(x => x[0])))].sort(); const years = [...new Set(keys.map(k => 2000 + +k.slice(0, 2)))].sort((a, b) => b - a);
+  const y = years.includes(ST.rsiY) ? ST.rsiY : years[0]; const rows = keys.filter(k => 2000 + +k.slice(0, 2) === y);
+  const cell = v => v == null ? '<td class="dim">—</td>' : `<td style="font-weight:600;${v <= 35 ? 'color:#4ade80;background:rgba(74,222,128,.12)' : v >= 70 ? 'color:#f87171;background:rgba(248,113,113,.12)' : ''}">${v.toFixed(1)}</td>`;
+  const md = k => k.slice(2, 4) + '/' + k.slice(4, 6);
+  const tbl = `<table class="t"><tr><th class="l">주 (마지막 거래일)</th><th>SOXL 종가</th><th>SOXL RSI</th><th>${T2} 종가</th><th>${T2} RSI</th></tr>${rows.slice().reverse().map(k => { const a = am.get(k), b = bm.get(k); return `<tr><td class="l">${md(k)}</td><td>${a ? a[1].toFixed(2) : '—'}</td>${cell(a && a[2])}<td>${b ? b[1].toFixed(2) : '—'}</td>${cell(b && b[2])}</tr>`; }).join('')}</table>`;
+  const sigTbl = (S, nm) => { const ev = []; let prev = false; S.forEach((x, i) => { const b = x[2] != null && x[2] <= 35; if (b && !prev) ev.push(i); prev = b; });
+    const f = (i, k) => i + k < S.length ? (S[i + k][1] / S[i][1] - 1) * 100 : null, pc = v => v == null ? '<td class="dim">—</td>' : `<td class="${v >= 0 ? 'pos' : 'neg'}">${v >= 0 ? '+' : ''}${v.toFixed(1)}</td>`;
+    const body = ev.slice().reverse().map(i => { const fut = S.slice(i, i + 53).map(x => x[1]), mn = Math.min(...fut); const k = S[i][0]; return `<tr><td class="l">20${k.slice(0, 2)}-${k.slice(2, 4)}-${k.slice(4, 6)}</td><td>${S[i][1].toFixed(2)}</td><td>${S[i][2].toFixed(1)}</td>${pc(f(i, 4))}${pc(f(i, 13))}${pc(f(i, 26))}${pc(f(i, 52))}${pc((mn / S[i][1] - 1) * 100)}</tr>`; }).join('');
+    return `<div class="sec"><h3>${nm} 주간 RSI 35 이하로 들어간 주 <span class="small dim">(그 주 종가에 샀다면 · 이후 최저 = 1년 안 가장 낮은 주 종가까지)</span></h3><table class="t"><tr><th class="l">주</th><th>종가</th><th>RSI</th><th>4주</th><th>13주</th><th>26주</th><th>52주</th><th>이후 최저</th></tr>${body}</table></div>`; };
+  const la = A[A.length - 1], lb = B[B.length - 1];
+  return `<div class="sec"><h3>주간 RSI <span class="small dim">기준: 주봉 종가(그 주 마지막 거래일) · Wilder 14 · 각 종목 자기 주가 · <span style="color:#4ade80">35 이하</span> 과매도 / <span style="color:#f87171">70 이상</span> 과열</span></h3>
+    <div class="grid" style="grid-template-columns:repeat(2,minmax(0,220px));gap:6px;margin-bottom:6px"><div class="kpi"><div class="k">SOXL 주간 RSI (${md(la[0])})</div><div class="v">${la[2].toFixed(1)}</div></div><div class="kpi"><div class="k">${T2} 주간 RSI (${md(lb[0])})</div><div class="v">${lb[2].toFixed(1)}</div></div></div>
+    <div style="margin-bottom:4px">연도 <select class="in" style="width:auto;display:inline-block" onchange="ST.rsiY=+this.value;saveLocal();render()">${years.map(v => `<option value="${v}" ${v === y ? 'selected' : ''}>${v}</option>`).join('')}</select> <span class="small dim">최근 주가 위</span></div>${tbl}</div>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">${sigTbl(A, 'SOXL')}${sigTbl(B, T2)}</div>`; }
 function renderSig() {
   const c = sigCfg(), R = sigCompute(), S = R.S, Q = R.Q; const ss = sigStatus(S, c.soxxThr), qs = sigStatus(Q, c.qqqThr); const n = R.sk.length - 1, K = R.sk[n], D = R.sd[n], Kp = R.sk[n - 1], Dp = R.sd[n - 1];
   const qrd = Q.rsi[Q.rsi.length - 1]; const lastY = lastYmd();
@@ -3806,11 +3829,11 @@ function narrowRanges() { const R = RUN; if (!R) return; const L = R.recs.filter
 // ===== 라우터·이벤트·시작 =====
 const PAGES = [['dash', '대시보드'], ['cmp', '비교']].concat(TK === 'TQQQ' ? [['bt', '백테스트1']] : [['bt0', '백테스트0']].concat(TK === 'SOXL' ? [] : [['bt', '백테스트1'], ['bt11', '백테스트1-1']])).concat(TK === 'SOXL' ? [['bt5', '백테스트5 (동파)'], ['bt6', '백테스트6 (듀얼)'], ['bt14', '오파레짐법'], ['bt15', '백테스트13 (12월·흔들기 강건)'], ['bt16', '백테스트14 (12월·흔들기 제외)'], ['bt17', '백테스트15 (12월·전체 학습)'], ['bt18', '백테스트16 (12월·전체 학습·매도 0 이상)'], ['bt19', '백테스트17 (13년부터 학습·매도 0 이상)'], ['bt20', '백테스트18 (2티 최적화·전체 학습)'], ['bt21', '백테스트19 (2티 연합·여러 시작일)']] : TK === 'TQQQ' ? [['bt7', '백테스트7 (TQ 학습)']] : []).concat([ ['opt', '최적화'], ['live', '실전현황']].concat(TK === 'TQQQ' ? [['hm', '항공모함'], ['wdr', '위대리'], ['ibs', 'IBS']] : []).concat([ ['bs', '블랙스완'], ['price', '주가 데이터'], ['memo', '메모장']]));
 function invalidate() { BT.R = null; LIVE.cache = {}; WEEKS = null; }
-function pageHtml() { const p = ST.page; try { return (p === 'bt' || p === 'bt2' || p === 'bt0' || p === 'bt11' || p === 'bt4' || p === 'bt5' || p === 'bt6' || p === 'bt7' || p === 'bt8' || p === 'bt9' || p === 'bt10' || p === 'bt12' || p === 'bt13' || p === 'bt14' || p === 'bt15' || p === 'bt16' || p === 'bt17' || p === 'bt18' || p === 'bt19' || p === 'bt20' || p === 'bt21' || p === 'bt22') ? renderBacktest() : p === 'opt' ? renderOpt() : p === 'live' ? renderLive() : p === 'wdr' ? renderWdr() : p === 'ibs' ? renderIbs() : p === 'hm' ? renderHm() : p === 'dca' ? renderDca() : p === 'price' ? renderPrice() : p === 'sig' ? renderSig() : p === 'cmp' ? renderCmp() : p === 'memo' ? renderMemo() : p === 'bs' ? renderBs() : renderDash(); } catch (e) { console.error(e); return `<div class="sec neg">화면 오류: ${esc(e.message)}</div>`; } }
+function pageHtml() { const p = ST.page; try { return (p === 'bt' || p === 'bt2' || p === 'bt0' || p === 'bt11' || p === 'bt4' || p === 'bt5' || p === 'bt6' || p === 'bt7' || p === 'bt8' || p === 'bt9' || p === 'bt10' || p === 'bt12' || p === 'bt13' || p === 'bt14' || p === 'bt15' || p === 'bt16' || p === 'bt17' || p === 'bt18' || p === 'bt19' || p === 'bt20' || p === 'bt21' || p === 'bt22') ? renderBacktest() : p === 'opt' ? renderOpt() : p === 'live' ? renderLive() : p === 'wdr' ? renderWdr() : p === 'ibs' ? renderIbs() : p === 'hm' ? renderHm() : p === 'dca' ? renderDca() : p === 'price' ? renderPrice() : p === 'sig' ? renderSig() : p === 'rsi' ? renderRsiW() : p === 'cmp' ? renderCmp() : p === 'memo' ? renderMemo() : p === 'bs' ? renderBs() : renderDash(); } catch (e) { console.error(e); return `<div class="sec neg">화면 오류: ${esc(e.message)}</div>`; } }
 function render() {
   if (TK === 'TQQQ') { try { if (localStorage.getItem('lab_open') === 'dca') { localStorage.removeItem('lab_open'); btSwapTo('dca'); ST.page = 'dca'; } } catch (e) { } }
   if (TK === 'TQQQ' && (ST.page === 'bt0' || ST.page === 'bt11')) { btSwapTo('bt'); ST.page = 'bt'; } // v28.44: TQQQ는 백테스트1 하나
-  { const sw = $('#tksw'), vw = ST.page === 'dca' || ST.page === 'sig'; if (sw) sw.innerHTML = ['SOXL', 'TQQQ', 'USD'].map(t => `<button class="${t === TK && !vw ? 'on' : ''}" data-act="tk-switch" data-tk="${t}" title="${t}판으로 전환 (같은 주소)">${t}</button>`).join('') + [['DCA', '적립', 'dca', 'QQQ·SPY·SOXX 적립 (TQQQ판에서 열림)'], ['SIG', '폭락신호', 'sig', '폭락신호 (지금 보는 종목 기준)']].map(([t, n, pg, ti]) => `<button class="${ST.page === pg ? 'on' : ''}" data-act="tk-switch" data-tk="${t}" title="${ti}" style="margin-left:${t === 'DCA' ? '6px' : '0'}">${n}</button>`).join(''); }
+  { const sw = $('#tksw'), vw = ST.page === 'dca' || ST.page === 'sig' || ST.page === 'rsi'; if (sw) sw.innerHTML = ['SOXL', 'TQQQ', 'USD'].map(t => `<button class="${t === TK && !vw ? 'on' : ''}" data-act="tk-switch" data-tk="${t}" title="${t}판으로 전환 (같은 주소)">${t}</button>`).join('') + [['DCA', '적립', 'dca', 'QQQ·SPY·SOXX 적립 (TQQQ판에서 열림)'], ['SIG', '폭락신호', 'sig', '폭락신호 (지금 보는 종목 기준)'], ['RSI', '주간RSI', 'rsi', '주간 RSI (SOXL·TQQQ)']].map(([t, n, pg, ti]) => `<button class="${ST.page === pg ? 'on' : ''}" data-act="tk-switch" data-tk="${t}" title="${ti}" style="margin-left:${t === 'DCA' ? '6px' : '0'}">${n}</button>`).join(''); }
   $('#nav').innerHTML = PAGES.map(([k, l]) => `<button class="${ST.page === k ? 'on' : ''}" data-act="nav" data-p="${k}">${l}</button>`).join('');
   $('#datadate').textContent = '데이터 ' + ymdFmt(lastYmd()).replace(/-/g, '.');
   const y = window.scrollY; $('#app').innerHTML = pageHtml(); window.scrollTo(0, y);
@@ -3842,9 +3865,9 @@ document.addEventListener('click', async e => {
     case 'nav': btSwapTo(b.dataset.p); ST.page = b.dataset.p; saveLocal(); render(); window.scrollTo(0, 0); return;
     case 'cloud': cloudSaveAll(); return;
     case 'tk-switch': { const t = b.dataset.tk;
-      if (t === 'SIG' || (t === 'DCA' && TK === 'TQQQ')) { const pg = t === 'SIG' ? 'sig' : 'dca'; btSwapTo(pg); ST.page = pg; saveLocal(); render(); window.scrollTo(0, 0); return; }
+      if (t === 'SIG' || t === 'RSI' || (t === 'DCA' && TK === 'TQQQ')) { const pg = t === 'SIG' ? 'sig' : t === 'RSI' ? 'rsi' : 'dca'; btSwapTo(pg); ST.page = pg; saveLocal(); render(); window.scrollTo(0, 0); return; }
       if (t === 'DCA') { saveNow(); try { localStorage.setItem('lab_open', 'dca'); localStorage.setItem('lab_tk', 'TQQQ'); } catch (e) { } location.href = (TK === 'SOXL' ? '' : '../') + 'tqqq/'; return; }
-      if (t === TK) { if (ST.page === 'dca' || ST.page === 'sig') { btSwapTo('dash'); ST.page = 'dash'; saveLocal(); render(); } return; } saveNow(); try { localStorage.setItem('lab_tk', t); } catch (e) { }
+      if (t === TK) { if (ST.page === 'dca' || ST.page === 'sig' || ST.page === 'rsi') { btSwapTo('dash'); ST.page = 'dash'; saveLocal(); render(); } return; } saveNow(); try { localStorage.setItem('lab_tk', t); } catch (e) { }
       location.href = (TK === 'SOXL' ? '' : '../') + (t === 'SOXL' ? (TK === 'SOXL' ? './' : '') : t.toLowerCase() + '/'); return; }
     case 'cmp-add': { const v = ($('#cmp-pick') || {}).value || ''; const i = v.indexOf(':'); if (i < 0) return; const it = { k: v.slice(0, i), id: v.slice(i + 1) }; const c = cmpCfg(); if (!c.items.some(x => x.k === it.k && x.id === it.id)) c.items.push(it); saveLocal(); render(); return; }
     case 'cmp-del': cmpCfg().items.splice(+b.dataset.i, 1); saveLocal(); render(); return;
