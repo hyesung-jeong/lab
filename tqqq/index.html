@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>try{localStorage.setItem('lab_tk','TQQQ')}catch(e){}</script>
-<title>트레이딩 랩 TQQQ v28.57</title>
+<title>트레이딩 랩 TQQQ v28.58</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>:root{--bg:#0A1428;--p1:#0E1A33;--p2:#13223F;--p3:#16264A;--ln:#24365C;--ln2:#1A2A4A;--bd:#2F4675;--tx:#E8EEF8;--t2:#B7C4DC;--t3:#9AABC9;--t4:#5E7299;--ac:#5AA9FF;--ac2:#7CC4FF;--acb:#1B3A70;--or:#F2A24A;--gr:#7FD69A;--rd:#FF8A7A;--rd2:#E0645A;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -118,7 +118,7 @@ tr.clk:hover td{background:var(--p3)}tr.clk.on td{background:var(--acb)}
 .rshelp{width:100%;margin-top:2px}.rshelp summary{cursor:pointer;color:var(--ac2);font-size:11px;list-style:none;display:inline}.rshelp summary::-webkit-details-marker{display:none}.rshelp[open]{background:var(--p2);border:1px solid var(--ln);border-radius:6px;padding:4px 8px}
 </style></head>
 <body>
-<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#1f6f43">TQQQ</span> <span class="ver">v28.57</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
+<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#1f6f43">TQQQ</span> <span class="ver">v28.58</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
 <div class="hdr-r"><span id="datadate" class="mono"></span><span id="sync">☁</span><button class="btn sm" data-act="cloud" title="이 기기의 설정·프리셋·실전·최적화 기록을 클라우드에 올려요. 다른 기기는 새로고침하면 받아요">☁ 전체 저장</button></div></header>
 <main id="app"></main>
 <script type="text/plain" id="fast-src">// ===== 최적화용 경량 엔진 (Web Worker) — 사이트 엔진과 연도별 수익률·MDD 동일 =====
@@ -2184,7 +2184,7 @@ function fastOnMessage(msg) {
 }
 
 // ===== 앱 공통: 상태·저장·입력·유틸 =====
-const APP_VER = 'v28.57';
+const APP_VER = 'v28.58';
 const ED = ''; // 'BEST' = SOXL추천판
 const LS_KEY = TK === 'SOXL' ? 'tlab_state_v1' : 'tlab_' + TK.toLowerCase() + '_state_v1';
 const SUPABASE_URL = 'https://geknetdxopjpyuhpmyyp.supabase.co';
@@ -2346,7 +2346,11 @@ function fixSlotIds() { // 같은 슬롯 id가 여러 곳에 있으면 새 id로
   ['bt', 'bt2', 'bt0', 'bt11', 'bt4', 'bt5', 'bt6', 'bt7', 'bt8', 'bt9', 'bt10', 'bt12', 'bt13', 'bt14', 'bt15', 'bt16', 'bt17', 'bt18', 'bt19', 'bt20', 'bt21', 'bt22'].forEach(k => ((ST[k] && ST[k].sets) || []).forEach(s => fix(s.slots))); ((ST.live && ST.live.tabs) || []).forEach(t => fix(t.slots)); return n; }
 // ===== 포트폴리오 합산 (+ 리밸런싱 · 익절 리셋 · MDD 손절 · SOXX 이평 필터) =====
 function fyWithBreaks(baseFy, br) { return y => { const f = baseFy(y), b = br[f]; if (!b) return f; let k = 0; for (const z of b) if (y >= z) k++; return f + k / 100; }; }
-function runSlots(act, cap, fyFn, rows, capture, fee, caps) { return act.map((s, i) => { const c = caps ? caps[i] : cap * s.w / 100; const P = engineP(s.type, s.p, c, fee); if (capture) P._cap = {}; const r = withFy(fyFn, () => runEngine(s.type, P, rows)); return { slot: s, P, r, cap: c }; }); }
+let _tqSrc = null, _tqRows = null;
+function tqRowsFor(rows) { // v28.58: SOXL판에서 TQQQ 슬롯 — 종가·일간RSI를 TQQQ로 바꾼 행 (날짜·워밍업·모드 열은 그대로)
+  if (_tqSrc === rows) return _tqRows; const pm = {}; PRICES.forEach(r => { if (r[5] != null) pm[r[0]] = r[5]; }); const cl = rows.map(r => pm[r[0]] != null ? pm[r[0]] : r[1]); const dr = _wilder(cl, 14);
+  _tqSrc = rows; _tqRows = rows.map((r, i) => { const x = r.slice(); x[1] = cl[i]; x[3] = dr[i] != null ? Math.round(dr[i] * 10) / 10 : null; return x; }); return _tqRows; }
+function runSlots(act, cap, fyFn, rows, capture, fee, caps) { return act.map((s, i) => { const c = caps ? caps[i] : cap * s.w / 100; const P = engineP(s.type, s.p, c, fee); if (capture) P._cap = {}; const rw = (TK === 'SOXL' && s.type === 'three' && s.p && s.p.tkx === 'TQQQ') ? tqRowsFor(rows) : rows; const r = withFy(fyFn, () => runEngine(s.type, P, rw)); return { slot: s, P, r, cap: c }; }); }
 let _mafC = null;
 function mafAbove(n) { const key = n + '|' + PRICES.length; if (_mafC && _mafC.key === key) return _mafC.m; const sx = PRICES.filter(r => r[10] != null).map(r => [r[0], r[10]]); const m = {}; let s = 0;
   for (let i = 0; i < sx.length; i++) { s += sx[i][1]; if (i >= n) s -= sx[i - n][1]; if (i >= n - 1) m[sx[i][0]] = sx[i][1] >= s / n; } _mafC = { key, m }; return m; }
@@ -2455,7 +2459,7 @@ function paramPanel(slot) {
     return h + '</div></div>';
   }
   const ma = p.modeMethod === 'ma' || p.modeMethod === 'sma', mo = p.modeMethod === 'mom', ct = p.modeMethod === 'ctr' || p.modeMethod === 'sctr', pc = ma || mo || ct;
-  h += `<div class="pg"><label class="f">모드 판정<select class="in" data-sp="${sid}" data-k="modeMethod" data-txt="1"><option value="rsi" ${!pc && p.modeMethod !== 'srsi' ? 'selected' : ''}>RSI (QQQ 주간)</option><option value="srsi" ${p.modeMethod === 'srsi' ? 'selected' : ''}>RSI (SOXX 주간)</option><option value="ma" ${p.modeMethod === 'ma' ? 'selected' : ''}>이평선 이격</option><option value="ctr" ${p.modeMethod === 'ctr' ? 'selected' : ''}>중심주가 이격</option><option value="sma" ${p.modeMethod === 'sma' ? 'selected' : ''}>이평선 이격 (SOXX)</option><option value="sctr" ${p.modeMethod === 'sctr' ? 'selected' : ''}>중심주가 이격 (SOXX)</option><option value="mom" ${mo ? 'selected' : ''}>모멘텀 (QQQ N일 전 대비)</option><option value="reg" ${p.modeMethod === 'reg' ? 'selected' : ''}>레짐 (SOXX 변동성 월간)</option></select></label>
+  h += `<div class="pg">${TK === 'SOXL' ? `<label class="f" title="이 슬롯이 사고파는 종목 (모드 판정 지수는 오른쪽에서 따로 선택)">매매 종목<select class="in" data-sp="${sid}" data-k="tkx" data-txt="1" data-struct="1"><option value="" ${p.tkx !== 'TQQQ' ? 'selected' : ''}>SOXL</option><option value="TQQQ" ${p.tkx === 'TQQQ' ? 'selected' : ''}>TQQQ</option></select></label>` : ''}<label class="f">모드 판정<select class="in" data-sp="${sid}" data-k="modeMethod" data-txt="1"><option value="rsi" ${!pc && p.modeMethod !== 'srsi' ? 'selected' : ''}>RSI (QQQ 주간)</option><option value="srsi" ${p.modeMethod === 'srsi' ? 'selected' : ''}>RSI (SOXX 주간)</option><option value="ma" ${p.modeMethod === 'ma' ? 'selected' : ''}>이평선 이격</option><option value="ctr" ${p.modeMethod === 'ctr' ? 'selected' : ''}>중심주가 이격</option><option value="sma" ${p.modeMethod === 'sma' ? 'selected' : ''}>이평선 이격 (SOXX)</option><option value="sctr" ${p.modeMethod === 'sctr' ? 'selected' : ''}>중심주가 이격 (SOXX)</option><option value="mom" ${mo ? 'selected' : ''}>모멘텀 (QQQ N일 전 대비)</option><option value="reg" ${p.modeMethod === 'reg' ? 'selected' : ''}>레짐 (SOXX 변동성 월간)</option></select></label>
     ${pc && !ct ? `<label class="f">${mo ? '모멘텀 일수' : '이평 일수'}${numInput({ v: p.maN, step: 1, attrs: `data-sp="${sid}" data-k="maN"` })}</label>` : ''}
     <label class="f">${mo ? '바닥 미만%' : ma || ct ? '바닥 이격%' : 'RSI 바닥'}${numInput({ v: p.rsiMin, step: pc ? 0.25 : 1, neg: pc, attrs: `data-sp="${sid}" data-k="rsiMin"` })}</label>
     <label class="f">${mo ? '천장 초과%' : ma || ct ? '천장 이격%' : 'RSI 천장'}${numInput({ v: p.rsiMax, step: pc ? 0.25 : 1, neg: pc, attrs: `data-sp="${sid}" data-k="rsiMax"` })}</label>
