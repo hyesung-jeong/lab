@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>트레이딩 랩 SOXL추천 v28.66</title>
+<title>트레이딩 랩 SOXL추천 v28.67</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>:root{--bg:#0A1428;--p1:#0E1A33;--p2:#13223F;--p3:#16264A;--ln:#24365C;--ln2:#1A2A4A;--bd:#2F4675;--tx:#E8EEF8;--t2:#B7C4DC;--t3:#9AABC9;--t4:#5E7299;--ac:#5AA9FF;--ac2:#7CC4FF;--acb:#1B3A70;--or:#F2A24A;--gr:#7FD69A;--rd:#FF8A7A;--rd2:#E0645A;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -129,7 +129,7 @@ header nav{flex-basis:100%;order:3;border-top:1px solid var(--ln);padding-top:3p
 .rshelp{width:100%;margin-top:2px}.rshelp summary{cursor:pointer;color:var(--ac2);font-size:11px;list-style:none;display:inline}.rshelp summary::-webkit-details-marker{display:none}.rshelp[open]{background:var(--p2);border:1px solid var(--ln);border-radius:6px;padding:4px 8px}
 </style></head>
 <body>
-<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#7a4fb5">SOXL추천</span> <span class="ver">v28.66</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
+<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#7a4fb5">SOXL추천</span> <span class="ver">v28.67</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
 <div class="hdr-r"><span id="datadate" class="mono"></span><span id="sync">☁</span><button class="btn sm" data-act="cloud" title="이 기기의 설정·프리셋·실전·최적화 기록을 클라우드에 올려요. 다른 기기는 새로고침하면 받아요">☁ 전체 저장</button></div></header>
 <main id="app"></main>
 <script type="text/plain" id="fast-src">// ===== 최적화용 경량 엔진 (Web Worker) — 사이트 엔진과 연도별 수익률·MDD 동일 =====
@@ -2218,7 +2218,7 @@ function fastOnMessage(msg) {
 }
 
 // ===== 앱 공통: 상태·저장·입력·유틸 =====
-const APP_VER = 'v28.66';
+const APP_VER = 'v28.67';
 const ED = 'BEST'; // 'BEST' = SOXL추천판
 const LS_KEY = ED === 'BEST' ? 'tlab_best2_state_v1' : TK === 'SOXL' ? 'tlab_state_v1' : 'tlab_' + TK.toLowerCase() + '_state_v1';
 const SUPABASE_URL = 'https://geknetdxopjpyuhpmyyp.supabase.co';
@@ -2279,7 +2279,8 @@ function lsNewer() { try { const j = localStorage.getItem(LS_KEY); if (!j) retur
 function adoptLocal() { if (!lsNewer()) return false; const page = ST.page; ST = loadState(); ST.page = page; if (typeof fixSlotIds === 'function') fixSlotIds(); if (typeof btSwapTo === 'function') btSwapTo(ST.page); if (typeof invalidate === 'function') invalidate(); if (typeof render === 'function') render(); return true; }
 const KEEP3 = b => b.id === 'b_t5' || b.id === 'b_t4x' || b.id === 'b_t1' || b.id === 'b_t2' || b.id === 'b_t3' || /^b_(dx|dn|al|an|bq|tt|tw|us|opa)\d/.test(b.id); // v28.3: SOXL 3모드 내장 프리셋은 쪼꼬프렌·2티이평1·12월 최적화만
 function allPresets(type) { return BUILTIN.filter(b => !b.tk || b.tk === TK).filter(b => !(b.tk === 'SOXL' && b.type === 'three' && !KEEP3(b))).filter(b => !type || b.type === type).concat(ST.presets.filter(p => !type || p.type === type)); }
-function fixEdPage() { if (ED === 'LIVE') ST.page = 'live'; else if (TK === 'SOXL' && ST.page === 'live') ST.page = 'dash'; } // v28.66: 실전현황은 live/ 판에서만
+const SIDE_ED = [['LIVE', '실전현황', 'live', 'SOXL 실전현황'], ['DCA', '적립', 'dca', 'QQQ·SPY·SOXX 적립'], ['SIG', '폭락신호', 'sig', 'SOXL 폭락신호'], ['RSI', '주간RSI', 'rsi', '주간 RSI (SOXL·TQQQ·QQQ)']]; // v28.67: 별도 화면들 [버튼, 이름, 폴더=페이지, 설명]
+function fixEdPage() { const se = SIDE_ED.find(x => x[0] === ED); if (se) ST.page = se[2]; else if (ST.page === 'dca' || ST.page === 'sig' || ST.page === 'rsi' || (TK === 'SOXL' && ST.page === 'live')) ST.page = 'dash'; } // 별도 화면 페이지는 그 화면에서만
 function sitePresetsAll(type) { return BUILTIN.filter(b => !b.tk || b.tk === TK).filter(b => !type || b.type === type).concat(ST.presets.filter(p => !type || p.type === type)); }
 function sitePresetGroups(type) { // v28.64: 지금 사이트에 보이는 백테스트 탭 세트·실전 탭이 쓰는 프리셋만, 탭별로 (안 보이는 예전·저장 프리셋은 숨김)
   const all = sitePresetsAll(type), byId = new Map(all.map(p => [p.id, p])), seen = new Set(), out = [];
@@ -3896,7 +3897,7 @@ function pageHtml() { const p = ST.page; try { return (p === 'bt' || p === 'bt2'
 function render() {
   if (TK === 'TQQQ') { try { if (localStorage.getItem('lab_open') === 'dca') { localStorage.removeItem('lab_open'); btSwapTo('dca'); ST.page = 'dca'; } } catch (e) { } }
   if (TK === 'TQQQ' && (ST.page === 'bt0' || ST.page === 'bt11')) { btSwapTo('bt'); ST.page = 'bt'; } // v28.44: TQQQ는 백테스트1 하나
-  { const sw = $('#tksw'), vw = ST.page === 'dca' || ST.page === 'sig' || ST.page === 'rsi'; if (sw) sw.innerHTML = '<span class="swb"><span class="swl">종목판</span><div class="swg">' + ['SOXL', 'BEST', 'TQQQ', 'USD'].map(t => `<button class="${t === (ED || TK) && !vw ? 'on' : ''}" data-act="tk-switch" data-tk="${t}" title="${t === 'BEST' ? 'SOXL 설정별 추천 TOP3' : t + '판으로 전환 (같은 주소)'}">${t === 'BEST' ? 'SOXL추천' : t}</button>`).join('') + '</div></span><span class="swb"><span class="swl">실전</span><div class="swg sw3"><button class="' + (ED === 'LIVE' ? 'on' : '') + '" data-act="tk-switch" data-tk="LIVE" title="SOXL 실전현황 (별도 화면)">실전현황</button></div></span><span class="swb"><span class="swl">바로가기</span><div class="swg sw2">' + [['DCA', '적립', 'dca', 'QQQ·SPY·SOXX 적립 (TQQQ판에서 열림)'], ['SIG', '폭락신호', 'sig', '폭락신호 (지금 보는 종목 기준)'], ['RSI', '주간RSI', 'rsi', '주간 RSI (SOXL·TQQQ·QQQ)']].map(([t, n, pg, ti]) => `<button class="${ST.page === pg ? 'on' : ''}" data-act="tk-switch" data-tk="${t}" title="${ti}">${n}</button>`).join('') + '</div></span>'; }
+  { const sw = $('#tksw'), vw = false; if (sw) sw.innerHTML = '<span class="swb"><span class="swl">종목판</span><div class="swg">' + ['SOXL', 'BEST', 'TQQQ', 'USD'].map(t => `<button class="${t === (ED || TK) && !vw ? 'on' : ''}" data-act="tk-switch" data-tk="${t}" title="${t === 'BEST' ? 'SOXL 설정별 추천 TOP3' : t + '판으로 전환 (같은 주소)'}">${t === 'BEST' ? 'SOXL추천' : t}</button>`).join('') + '</div></span><span class="swb"><span class="swl">별도 화면</span><div class="swg sw3">' + SIDE_ED.map(([t, n, , ti]) => `<button class="${ED === t ? 'on' : ''}" data-act="tk-switch" data-tk="${t}" title="${ti} (별도 화면)">${n}</button>`).join('') + '</div></span>'; }
   $('#nav').innerHTML = PAGES.map(([k, l]) => `<button class="${ST.page === k ? 'on' : ''}" data-act="nav" data-p="${k}">${l}</button>`).join('');
   $('#datadate').textContent = '데이터 ' + ymdFmt(lastYmd()).replace(/-/g, '.');
   const y = window.scrollY; $('#app').innerHTML = pageHtml(); window.scrollTo(0, y);
@@ -3928,9 +3929,7 @@ document.addEventListener('click', async e => {
     case 'nav': btSwapTo(b.dataset.p); ST.page = b.dataset.p; saveLocal(); render(); window.scrollTo(0, 0); return;
     case 'cloud': cloudSaveAll(); return;
     case 'tk-switch': { const t = b.dataset.tk;
-      if (t === 'LIVE') { if (ED === 'LIVE') return; saveNow(); try { localStorage.setItem('lab_tk', 'LIVE'); } catch (e) { } location.href = (TK === 'SOXL' && !ED ? '' : '../') + 'live/'; return; }
-      if (t === 'SIG' || t === 'RSI' || (t === 'DCA' && TK === 'TQQQ')) { const pg = t === 'SIG' ? 'sig' : t === 'RSI' ? 'rsi' : 'dca'; btSwapTo(pg); ST.page = pg; saveLocal(); render(); window.scrollTo(0, 0); return; }
-      if (t === 'DCA') { saveNow(); try { localStorage.setItem('lab_open', 'dca'); localStorage.setItem('lab_tk', 'TQQQ'); } catch (e) { } location.href = (TK === 'SOXL' && !ED ? '' : '../') + 'tqqq/'; return; }
+      { const se = SIDE_ED.find(x => x[0] === t); if (se) { if (ED === t) return; saveNow(); try { localStorage.setItem('lab_tk', t); } catch (e) { } location.href = (TK === 'SOXL' && !ED ? '' : '../') + se[2] + '/'; return; } }
       if (t === (ED || TK)) { if (ST.page === 'dca' || ST.page === 'sig' || ST.page === 'rsi') { btSwapTo('dash'); ST.page = 'dash'; saveLocal(); render(); } return; } saveNow(); try { localStorage.setItem('lab_tk', t); } catch (e) { }
       location.href = (TK === 'SOXL' && !ED ? '' : '../') + (t === 'SOXL' ? (TK === 'SOXL' && !ED ? './' : '') : t.toLowerCase() + '/'); return; }
     case 'cmp-add': { const v = ($('#cmp-pick') || {}).value || ''; const i = v.indexOf(':'); if (i < 0) return; const it = { k: v.slice(0, i), id: v.slice(i + 1) }; const c = cmpCfg(); if (!c.items.some(x => x.k === it.k && x.id === it.id)) c.items.push(it); saveLocal(); render(); return; }
