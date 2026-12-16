@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>트레이딩 랩 주간RSI v28.76</title>
+<title>트레이딩 랩 주간RSI v28.77</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>:root{--bg:#0A1428;--p1:#0E1A33;--p2:#13223F;--p3:#16264A;--ln:#24365C;--ln2:#1A2A4A;--bd:#2F4675;--tx:#E8EEF8;--t2:#B7C4DC;--t3:#9AABC9;--t4:#5E7299;--ac:#5AA9FF;--ac2:#7CC4FF;--acb:#1B3A70;--or:#F2A24A;--gr:#7FD69A;--rd:#FF8A7A;--rd2:#E0645A;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -130,7 +130,7 @@ input[type=date]{color-scheme:dark;cursor:pointer}.optbox .ckrow{display:flex;al
 .rshelp{width:100%;margin-top:2px}.rshelp summary{cursor:pointer;color:var(--ac2);font-size:11px;list-style:none;display:inline}.rshelp summary::-webkit-details-marker{display:none}.rshelp[open]{background:var(--p2);border:1px solid var(--ln);border-radius:6px;padding:4px 8px}
 </style></head>
 <body>
-<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#d9822b">주간RSI</span> <span class="ver">v28.76</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
+<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#d9822b">주간RSI</span> <span class="ver">v28.77</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
 <div class="hdr-r"><span id="datadate" class="mono"></span><span id="sync">☁</span><button class="btn sm" data-act="cloud" title="이 기기의 설정·프리셋·실전·최적화 기록을 클라우드에 올려요. 다른 기기는 새로고침하면 받아요">☁ 전체 저장</button></div></header>
 <main id="app"></main>
 <script type="text/plain" id="fast-src">// ===== 최적화용 경량 엔진 (Web Worker) — 사이트 엔진과 연도별 수익률·MDD 동일 =====
@@ -2219,7 +2219,7 @@ function fastOnMessage(msg) {
 }
 
 // ===== 앱 공통: 상태·저장·입력·유틸 =====
-const APP_VER = 'v28.76';
+const APP_VER = 'v28.77';
 const ED = 'RSI'; // 'BEST' = SOXL추천판
 const LS_KEY = TK === 'SOXL' ? 'tlab_state_v1' : 'tlab_' + TK.toLowerCase() + '_state_v1';
 const SUPABASE_URL = 'https://geknetdxopjpyuhpmyyp.supabase.co';
@@ -2608,20 +2608,34 @@ function slotList(slots, kind) {
   return h;
 }
 // ===== v28.76 백테스트0-: 매매법(세트) 통째로 넣기 + 파라미터 체크해서 여러 개 넣기 =====
-const B0X = { open: null, sel: {} };
+const B0X = { open: null, sel: {}, ss: {}, sw: {} };
 function b0xHtml() {
   const o = (v, t) => `<option value="${esc(v)}">${esc(t)}</option>`;
-  let h = `<div class="row small" style="gap:4px;margin-top:4px;flex-wrap:wrap"><button class="btn sm ${B0X.open === 'set' ? 'on' : ''}" data-act="b0x-open" data-m="set">＋매매법 넣기 (세트 통째로)</button><button class="btn sm ${B0X.open === 'pick' ? 'on' : ''}" data-act="b0x-open" data-m="pick">☑ 파라미터 골라 넣기 (여러 개)</button></div>`;
-  if (B0X.open === 'set') {
-    const gs = (typeof PAGES !== 'undefined' ? PAGES : []).filter(([k]) => /^bt/.test(k) && k !== 'bt24').map(([k, lab]) => { const ss = (btGroup(k) || {}).sets || []; return ss.length ? `<optgroup label="${esc(lab)}">${ss.map(x => o(k + '|' + x.id, x.name + ' · ' + (x.slots || []).filter(z => z.type !== 'cash').length + '슬롯')).join('')}</optgroup>` : ''; }).join('');
-    h += `<div class="optbox" style="margin-top:4px;padding:6px"><div class="row small" style="gap:4px;flex-wrap:wrap"><select class="in" id="b0x-set" style="max-width:360px">${gs}</select><button class="btn sm" data-act="b0x-set" data-m="rep">이걸로 바꾸기</button><button class="btn sm" data-act="b0x-set" data-m="add">뒤에 추가</button></div><div class="small dim" style="margin-top:3px">바꾸기 = 지금 슬롯을 지우고 그 매매법의 슬롯·비중·원금·시작월을 그대로 가져옴 · 추가 = 슬롯만 뒤에 붙임(비중은 '나머지 자동'이나 직접 맞추기)</div></div>`; }
+  let h = `<div class="row small" style="gap:4px;margin-top:4px;flex-wrap:wrap"><button class="btn sm ${B0X.open === 'set' ? 'on' : ''}" data-act="b0x-open" data-m="set">☑ 매매법 골라 연합 (여러 개)</button><button class="btn sm ${B0X.open === 'pick' ? 'on' : ''}" data-act="b0x-open" data-m="pick">☑ 파라미터 골라 넣기 (여러 개)</button></div>`;
+  if (B0X.open === 'set') { // v28.77: 매매법 체크 → 연합
+    const gs = b0sPages().map(([k, lab]) => { const ss = (btGroup(k) || {}).sets || []; return ss.length ? `<div class="b0g"><div class="small muted" style="margin:4px 0 1px">${esc(lab)}</div>${ss.map(x => { const key = k + '|' + x.id; return `<label class="ck b0i" style="display:flex;gap:4px;padding:1px 2px;width:100%;box-sizing:border-box"><input type="checkbox" data-b0s="${esc(key)}" ${B0X.ss[key] ? 'checked' : ''} onchange="b0sTick(this)"><span>${esc(x.name)}</span> <span class="dim small">${esc((x.slots || []).filter(z => z.type !== 'cash' && +z.w > 0).map(z => slotName(z).replace(x.name, '').replace(/^[-· ]+/, '') + ' ' + (+z.w)).join(' · '))}</span></label>`; }).join('')}</div>` : ''; }).join('');
+    h += `<div class="optbox" style="margin-top:4px;padding:6px"><div class="row small" style="gap:4px;flex-wrap:wrap;align-items:center"><input class="in" placeholder="이름 검색" oninput="b0xFilter(this.value, 'b0s-list')" style="width:170px"><span class="small dim">매매법을 체크하면 아래에 연합으로 모여요</span></div><div id="b0s-list" style="max-height:300px;overflow:auto;margin-top:3px">${gs}</div><div id="b0s-sel">${b0sSelHtml()}</div></div>`; }
   if (B0X.open === 'pick') {
     const n = Object.keys(B0X.sel).filter(k => B0X.sel[k]).length, seen = new Set();
-    const body = ['three', 'dongpa', 'dual'].map(t => sitePresetGroups(t).map(([lab, ps]) => { const l = ps.filter(p => !seen.has(p.id)); l.forEach(p => seen.add(p.id)); return l.length ? `<div class="b0g"><div class="small muted" style="margin:4px 0 1px">${TYPES[t]} · ${esc(lab)}</div>${l.map(p => `<label class="ck b0i" style="display:flex;gap:4px;padding:1px 2px"><input type="checkbox" data-b0p="${esc(p.id)}" ${B0X.sel[p.id] ? 'checked' : ''} onchange="b0xTick(this)"><span>${esc(p.name)}</span> <span class="dim small">${esc(presetSummary(p.type, p.p))}</span></label>`).join('')}</div>` : ''; }).join('')).join('');
+    const body = ['three', 'dongpa', 'dual'].map(t => sitePresetGroups(t).map(([lab, ps]) => { const l = ps.filter(p => !seen.has(p.id)); l.forEach(p => seen.add(p.id)); return l.length ? `<div class="b0g"><div class="small muted" style="margin:4px 0 1px">${TYPES[t]} · ${esc(lab)}</div>${l.map(p => `<label class="ck b0i" style="display:flex;gap:4px;padding:1px 2px;width:100%;box-sizing:border-box"><input type="checkbox" data-b0p="${esc(p.id)}" ${B0X.sel[p.id] ? 'checked' : ''} onchange="b0xTick(this)"><span>${esc(p.name)}</span> <span class="dim small">${esc(presetSummary(p.type, p.p))}</span></label>`).join('')}</div>` : ''; }).join('')).join('');
     h += `<div class="optbox" style="margin-top:4px;padding:6px"><div class="row small" style="gap:4px;flex-wrap:wrap;align-items:center"><input class="in" placeholder="이름 검색" oninput="b0xFilter(this.value)" style="width:170px"><span>선택 <b class="acc" id="b0x-n">${n}</b>개</span><button class="btn sm" data-act="b0x-pick">선택한 것 넣기</button><button class="btn sm" data-act="b0x-clr">선택 해제</button></div><div class="small dim" style="margin-top:2px">체크한 파라미터를 각각 슬롯으로 넣어요 · 비중은 남은 비중을 똑같이 나눔</div><div id="b0x-list" style="max-height:340px;overflow:auto;margin-top:3px">${body}</div></div>`; }
   return h; }
+function b0sPages() { return (typeof PAGES !== 'undefined' ? PAGES : []).filter(([k]) => /^bt/.test(k) && k !== 'bt24'); }
+function b0sFind(key) { const i = key.indexOf('|'); return (((btGroup(key.slice(0, i)) || {}).sets) || []).find(x => x.id === key.slice(i + 1)) || null; }
+function b0sKeys() { return Object.keys(B0X.ss).filter(k => B0X.ss[k] && b0sFind(k)); }
+function b0sW(keys) { const out = {}; const fixed = keys.filter(k => B0X.sw[k] != null && isFinite(+B0X.sw[k])); const used = fixed.reduce((a, k) => a + +B0X.sw[k], 0), free = keys.filter(k => !fixed.includes(k)); keys.forEach(k => { out[k] = fixed.includes(k) ? +B0X.sw[k] : free.length ? Math.max(0, 100 - used) / free.length : 0; }); return out; }
+function b0sSelHtml() { const keys = b0sKeys(); if (!keys.length) return '<div class="small dim" style="margin-top:4px">체크한 매매법 없음</div>'; const W = b0sW(keys), sum = keys.reduce((a, k) => a + W[k], 0);
+  return `<div style="margin-top:5px;border-top:1px dashed var(--line,#2A3A5A);padding-top:4px"><div class="small"><b>연합할 매매법 ${keys.length}개</b> <span class="dim">· 연합 비중(%) — 비워 두면 남은 비중을 똑같이 나눔 · 각 매매법 안의 슬롯 비중은 이 비율로 줄어듦</span></div>
+    ${keys.map(k => { const x = b0sFind(k); return `<div class="row small" style="gap:4px;align-items:center;margin-top:2px"><span class="flex1 tx">${esc(x.name)}</span><input class="in mono" style="width:70px" data-b0w="${esc(k)}" value="${B0X.sw[k] != null ? B0X.sw[k] : ''}" placeholder="${+W[k].toFixed(1)}" oninput="b0sSetW(this)"><span class="dim">%</span><button class="btn sm" onclick="B0X.ss['${esc(k)}']=false;delete B0X.sw['${esc(k)}'];render()" title="빼기">✕</button></div>`; }).join('')}
+    <div class="row small" style="gap:4px;margin-top:4px;flex-wrap:wrap;align-items:center"><span>합 <b id="b0s-sum" class="${Math.abs(sum - 100) < 0.05 ? 'acc' : 'neg'}">${+sum.toFixed(1)}%</b></span><span class="sp" style="margin-left:auto"></span><button class="btn sm" data-act="b0x-set" data-m="rep">연합으로 바꾸기</button><button class="btn sm" data-act="b0x-set" data-m="add">뒤에 추가</button><button class="btn sm" onclick="B0X.ss={};B0X.sw={};render()">선택 해제</button></div>
+    <div class="small dim">바꾸기 = 지금 슬롯을 지우고 체크한 매매법들의 슬롯을 비중대로 합침(원금·시작월은 지금 설정 유지) · 추가 = 지금 슬롯 뒤에 붙임</div></div>`; }
+function b0sTick(el) { B0X.ss[el.dataset.b0s] = el.checked; if (!el.checked) delete B0X.sw[el.dataset.b0s]; const e = document.getElementById('b0s-sel'); if (e) e.innerHTML = b0sSelHtml(); }
+function b0sSetW(el) { const v = String(el.value).trim(); if (v === '') delete B0X.sw[el.dataset.b0w]; else { const n = +v; if (!isFinite(n) || n < 0) return; B0X.sw[el.dataset.b0w] = n; } const keys = b0sKeys(), W = b0sW(keys), sum = keys.reduce((a, k) => a + W[k], 0); $$('[data-b0w]').forEach(i => { if (W[i.dataset.b0w] != null) i.placeholder = +W[i.dataset.b0w].toFixed(1); }); const e = document.getElementById('b0s-sum'); if (e) { e.textContent = +sum.toFixed(1) + '%'; e.className = Math.abs(sum - 100) < 0.05 ? 'acc' : 'neg'; } }
+function b0sMerge() { const keys = b0sKeys(), W = b0sW(keys); const out = []; let cash = 0; const nm = [];
+  keys.forEach(k => { const x = b0sFind(k); nm.push(x.name); (x.slots || []).forEach(z => { const w = (+z.w || 0) * W[k] / 100; if (z.type === 'cash') { cash += w; return; } out.push(Object.assign(clone(z), { id: uid('s'), open: false, w: +w.toFixed(2) })); }); });
+  if (cash > 0) out.push({ id: uid('s'), type: 'cash', w: +cash.toFixed(2), p: {}, lock: false }); return { slots: out, name: nm.join(' + ') }; }
 function b0xTick(el) { B0X.sel[el.dataset.b0p] = el.checked; const e = document.getElementById('b0x-n'); if (e) e.textContent = Object.keys(B0X.sel).filter(k => B0X.sel[k]).length; }
-function b0xFilter(q) { q = String(q || '').trim().toLowerCase(); $$('#b0x-list .b0i').forEach(el => { el.style.display = !q || el.textContent.toLowerCase().includes(q) ? 'flex' : 'none'; }); $$('#b0x-list .b0g').forEach(g => { g.style.display = [...g.querySelectorAll('.b0i')].some(x => x.style.display !== 'none') ? '' : 'none'; }); }
+function b0xFilter(q, lid) { lid = lid || 'b0x-list'; q = String(q || '').trim().toLowerCase(); $$('#' + lid + ' .b0i').forEach(el => { el.style.display = !q || el.textContent.toLowerCase().includes(q) ? 'flex' : 'none'; }); $$('#' + lid + ' .b0g').forEach(g => { g.style.display = [...g.querySelectorAll('.b0i')].some(x => x.style.display !== 'none') ? '' : 'none'; }); }
 function yearOpts(sel, from, to) { let h = ''; for (let y = from; y <= to; y++) h += `<option ${y === +sel ? 'selected' : ''}>${y}</option>`; return h; }
 function renderBacktest() {
   const set = curSet(); const ly = fiscalYear(lastYmd(), 1);
@@ -3977,10 +3991,10 @@ document.addEventListener('click', async e => {
     case 'set-del': if (ST.bt.sets.length <= 1) return toast('마지막 설정은 지울 수 없어요'); if (!confirm(`'${set.name}' 설정을 삭제할까요?`)) return; ST.bt.sets = ST.bt.sets.filter(s => s !== set); ST.bt.cur = ST.bt.sets[0].id; BT.R = null; saveLocal(); render(); return;
     case 'b0x-open': B0X.open = B0X.open === b.dataset.m ? null : b.dataset.m; render(); return;
     case 'b0x-clr': B0X.sel = {}; render(); return;
-    case 'b0x-set': { const v = ($('#b0x-set') || {}).value || ''; const i = v.indexOf('|'); if (i < 0) return; const src = (((btGroup(v.slice(0, i)) || {}).sets) || []).find(x => x.id === v.slice(i + 1)); if (!src) return; const set = curSet(); const cp = clone(src.slots || []).map(x => Object.assign(x, { id: uid('s'), open: false }));
-      if (b.dataset.m === 'rep') { if (set.slots.length && !confirm(`지금 슬롯 ${set.slots.length}개를 지우고 '${src.name}'으로 바꿀까요?`)) return; set.slots = cp; set.name = src.name; if (src.cap) set.cap = src.cap; if (src.sm) set.sm = src.sm; set.opts = src.opts ? clone(src.opts) : null; }
-      else { const hasC = !!cashOf(set.slots); set.slots = set.slots.concat(cp.filter(x => !(x.type === 'cash' && hasC))); }
-      B0X.open = null; saveLocal(); invalidate(); render(); toast(`'${src.name}' ${b.dataset.m === 'rep' ? '불러옴' : '슬롯 추가'}`); return; }
+    case 'b0x-set': { const keys = b0sKeys(); if (!keys.length) return toast('체크한 매매법이 없어요'); const M = b0sMerge(); const set = curSet();
+      if (b.dataset.m === 'rep') { if (set.slots.length && !confirm(`지금 슬롯 ${set.slots.length}개를 지우고 '${M.name}' 연합으로 바꿀까요?`)) return; set.slots = M.slots; set.name = M.name.length > 60 ? M.name.slice(0, 58) + '…' : M.name; set.opts = keys.length === 1 && b0sFind(keys[0]).opts ? clone(b0sFind(keys[0]).opts) : null; }
+      else { const hasC = cashOf(set.slots); M.slots.forEach(z => { if (z.type === 'cash' && hasC) hasC.w = +(+hasC.w + z.w).toFixed(2); else set.slots.push(z); }); }
+      B0X.open = null; B0X.ss = {}; B0X.sw = {}; saveLocal(); invalidate(); render(); toast(`${keys.length}개 매매법 ${b.dataset.m === 'rep' ? '연합으로 바꿈' : '추가'}`); return; }
     case 'b0x-pick': { const ids = Object.keys(B0X.sel).filter(k => B0X.sel[k]); if (!ids.length) return toast('체크한 파라미터가 없어요'); const set = curSet(); const ws = set.slots.reduce((x, z) => x + (+z.w || 0), 0); const each = +(Math.max(0, 100 - ws) / ids.length).toFixed(2);
       ids.forEach(pid => { const p = presetById(pid); if (p) set.slots.push({ id: uid('s'), type: p.type, presetId: p.id, w: each, p: clone(p.p) }); }); B0X.sel = {}; B0X.open = null; saveLocal(); invalidate(); render(); toast(ids.length + '개 넣음'); return; }
     case 'slot-add': { const ty = b.dataset.type; const slots = slotsOf(b.dataset.kind); const ws = slots.reduce((x, s) => x + +s.w, 0);
