@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>try{localStorage.setItem('lab_tk','USD')}catch(e){}</script>
-<title>트레이딩 랩 USD v28.73</title>
+<title>트레이딩 랩 USD v28.74</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>:root{--bg:#0A1428;--p1:#0E1A33;--p2:#13223F;--p3:#16264A;--ln:#24365C;--ln2:#1A2A4A;--bd:#2F4675;--tx:#E8EEF8;--t2:#B7C4DC;--t3:#9AABC9;--t4:#5E7299;--ac:#5AA9FF;--ac2:#7CC4FF;--acb:#1B3A70;--or:#F2A24A;--gr:#7FD69A;--rd:#FF8A7A;--rd2:#E0645A;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -130,7 +130,7 @@ input[type=date]{color-scheme:dark;cursor:pointer}.optbox .ckrow{display:flex;al
 .rshelp{width:100%;margin-top:2px}.rshelp summary{cursor:pointer;color:var(--ac2);font-size:11px;list-style:none;display:inline}.rshelp summary::-webkit-details-marker{display:none}.rshelp[open]{background:var(--p2);border:1px solid var(--ln);border-radius:6px;padding:4px 8px}
 </style></head>
 <body>
-<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#8a4fd1">USD</span> <span class="ver">v28.73</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
+<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#8a4fd1">USD</span> <span class="ver">v28.74</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
 <div class="hdr-r"><span id="datadate" class="mono"></span><span id="sync">☁</span><button class="btn sm" data-act="cloud" title="이 기기의 설정·프리셋·실전·최적화 기록을 클라우드에 올려요. 다른 기기는 새로고침하면 받아요">☁ 전체 저장</button></div></header>
 <main id="app"></main>
 <script type="text/plain" id="fast-src">// ===== 최적화용 경량 엔진 (Web Worker) — 사이트 엔진과 연도별 수익률·MDD 동일 =====
@@ -2204,7 +2204,7 @@ function fastOnMessage(msg) {
 }
 
 // ===== 앱 공통: 상태·저장·입력·유틸 =====
-const APP_VER = 'v28.73';
+const APP_VER = 'v28.74';
 const ED = ''; // 'BEST' = SOXL추천판
 const LS_KEY = TK === 'SOXL' ? 'tlab_state_v1' : 'tlab_' + TK.toLowerCase() + '_state_v1';
 const SUPABASE_URL = 'https://geknetdxopjpyuhpmyyp.supabase.co';
@@ -2574,7 +2574,7 @@ function slotList(slots, kind) {
   let h = slots.map((s, i) => s.type === 'cash' ? `<div class="slot" style="${s.off ? 'opacity:.45' : ''}"><div class="top"><input type="checkbox" data-act="slot-on" data-id="${s.id}" ${s.off ? '' : 'checked'} title="체크 해제하면 계산에서 빼요 (삭제 안 됨)"><span class="dot" style="background:#9AABC9"></span><span class="chip m-Middle" style="min-height:17px">현금</span><span class="nm flex1">현금</span>
     <label class="row small" style="gap:3px" title="켜면 현금 %는 그대로 두고, 매매법 비중은 나머지 금액을 비율대로 나눠요"><input type="checkbox" data-act="cash-lock" data-id="${s.id}" ${s.lock ? 'checked' : ''}>고정</label>
     ${numInput({ v: s.w, step: 1, w: '64px', attrs: `data-slotw="${s.id}" title="비중 %"` })}<span class="small dim">%</span><button class="btn sm" data-act="slot-del" data-id="${s.id}" title="삭제">✕</button></div>${wSlider(s)}<div class="sum">${s.lock ? '고정: 매매법 칸은 나머지 금액을 나누는 비율(합 100), 괄호가 실제 비중 · 현금을 바꾸면 괄호가 바로 바뀜' : '고정 안 함: 매매법 칸·현금 칸 모두 실제 비중 (합 100)'}</div></div>` : `<div class="slot" style="${s.off ? 'opacity:.45' : ''}"><div class="top"><input type="checkbox" data-act="slot-on" data-id="${s.id}" ${s.off ? '' : 'checked'} title="체크 해제하면 계산에서 빼요 (삭제 안 됨)"><span class="dot" style="background:${COLORS[i % COLORS.length]}"></span><span class="chip ${s.type === 'dongpa' ? 'm-safe' : s.type === 'dual' ? 'm-atk' : 'm-Middle'}" style="min-height:17px">${TYPES[s.type]}</span><span class="nm flex1">${esc(slotName(s))}</span>
-    ${numInput({ v: +(+s.w).toFixed(1), step: 1, w: '64px', attrs: `data-slotw="${s.id}" title="${lk ? '나머지 금액 안에서의 비율' : '전체 대비 비중 %'}"` })}<span class="small dim">${lk ? '비율' : '%'}</span>${lk ? `<span class="small acc" data-effw="${s.id}" style="min-width:66px">(실제 ${+eff[i].w.toFixed(1)}%)</span>` : ''}
+    ${numInput({ v: +(+s.w).toFixed(1), step: 1, w: '64px', attrs: `data-slotw="${s.id}" title="${lk ? '나머지 금액 안에서의 비율' : '전체 대비 비중 %'}"` })}<span class="small dim">${lk ? '비율' : '%'}</span>${lk ? `<span class="small acc" data-effw="${s.id}" style="min-width:66px">(실제 ${+eff[i].w.toFixed(1)}%)</span>` : ''}${kind === 'live' ? `<span class="small" title="실전 자본금 × 실제 비중 = 이 매매법 시작 금액" style="min-width:92px;text-align:right">시작 <b class="acc" data-effamt="${s.id}">${money((+curLive().cap || 0) * (+eff[i].w || 0) / 100)}</b></span>` : ''}
     <button class="btn sm ${s.open ? 'on' : ''}" data-act="toggle-pp" data-id="${s.id}">파라미터</button><button class="btn sm" data-act="slot-del" data-id="${s.id}" title="삭제">✕</button></div>
     ${wSlider(s)}<div class="sum">${esc(presetSummary(s.type, s.p))}</div>${s.open ? paramPanel(s) : slotOptRow(s)}</div>`).join('');
   h += `<div class="row small">${wsumHtml(slots)}<label class="row small muted" style="gap:3px"><input type="checkbox" data-act="slider-toggle" ${ST.slider ? 'checked' : ''}>슬라이더</label>
@@ -2687,6 +2687,9 @@ const LIVE = { cache: {} };
 function liveFee(t) { return t && t.fee != null && isFinite(+t.fee) ? +t.fee : 0.07; } // v28.69: 실전 탭별 수수료(백테스트와 독립)
 function liveOpts(t) { const o = Object.assign(defOpts(), t.opts || {}); return { rebal: 'none', reset: o.reset, maf: o.maf, stop: { on: false }, fee: liveFee(t) }; }
 var _LIVE_RUN = 0;
+function dpOpen(el) { const d = el.closest('.dbx').querySelector('input[type=date]'); const t = el.closest('.dbx').querySelector('[data-lv]'); const v = parseDateIn(t.value); d.value = v ? ymdToIso(v) : ''; try { d.showPicker(); } catch (e) { d.focus(); d.click(); } }
+function dpPick(d) { const t = d.closest('.dbx').querySelector('[data-lv]'); t.value = d.value; t.dispatchEvent(new Event('change', { bubbles: true })); }
+function dateBox(k, v, ph) { return `<span class="dbx" style="display:flex;gap:3px;align-items:center;position:relative"><input class="in mono" type="text" inputmode="numeric" placeholder="${ph}" data-lv="${k}" value="${ymdToIso(v)}" title="키보드로 입력(20261101 또는 2026-11-01) · 더블클릭하면 달력" ondblclick="dpOpen(this)" style="flex:1;min-width:0"><button type="button" class="btn sm" title="달력에서 고르기" onclick="dpOpen(this)" style="padding:2px 6px">📅</button><input type="date" tabindex="-1" aria-hidden="true" onchange="dpPick(this)" style="position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;border:0;padding:0;pointer-events:none"></span>`; } // v28.74: 키보드 입력 + 달력 둘 다
 function liveEndOf(e) { let r = null; for (let i = DATA.length - 1; i >= 0; i--) if (DATA[i][0] < e) { r = DATA[i][0]; break; } return r; } // v28.73: 시트와 동일 — 종료일 전 거래일까지 계산(종료일 = 주문일)
 function computeLive(t) {
   const end = (t.end ? liveEndOf(t.end) : null) || lastYmd(); const O = liveOpts(t); const key = JSON.stringify([t.start, end, t.cap, t.slots.map(s => [s.type, s.w, s.p, s.lock, s.off]), liveFee(t), DATA.length, O]);
@@ -2751,8 +2754,8 @@ function renderLive() {
   let h = bar + `<div class="sec"><div class="row"><div class="tabs">${ST.live.tabs.map(x => { const c = computeLive(x); return `<button class="tab ${x.id === t.id ? 'on' : ''}" data-act="live-pick" data-id="${x.id}">${esc(x.name)} <span class="mono small">${c.ok ? money(c.total) + ' ' + pct(c.ret) : ''}</span></button>`; }).join('')}<button class="tab" data-act="live-add">+ 새 실전</button></div>
     <span style="margin-left:auto"></span><button class="btn sm" data-act="live-ren">이름</button>${ST.live.tabs.length > 1 ? '<button class="btn sm warn" data-act="live-del">삭제</button>' : ''}</div>
     <div class="grid lvset" style="grid-template-columns:1.2fr 1fr 1fr 1fr 2fr;margin-top:5px">
-      <label class="f">시작일<input class="in mono" type="date" data-lv="start" value="${ymdToIso(t.start)}" onclick="try{this.showPicker()}catch(e){}"></label>
-      <label class="f" title="시트와 같음: 종료일 전 거래일까지 계산하고, 종료일은 주문일이 됨">종료일 <span class="dim">(전날까지 계산 · 비우면 최신)</span><input class="in mono" type="date" data-lv="end" value="${ymdToIso(t.end)}" onclick="try{this.showPicker()}catch(e){}"></label>
+      <label class="f">시작일${dateBox('start', t.start, '20261001')}</label>
+      <label class="f" title="시트와 같음: 종료일 전 거래일까지 계산하고, 종료일은 주문일이 됨">종료일 <span class="dim">(전날까지 계산 · 비우면 최신)</span>${dateBox('end', t.end, '비우면 최신')}</label>
       <label class="f" style="grid-column:span 1">자본금${numInput({ v: t.cap, step: 1000, attrs: 'data-lv="cap"' })}</label>
       <label class="f" title="이 실전 탭만의 수수료(한쪽, %). 백테스트 탭 수수료와 따로예요. 기본 0.07">수수료%${numInput({ v: liveFee(t), step: 0.01, attrs: 'data-lv="fee"' })}</label>
       <label class="f">백테스트 설정<select class="in" id="lv-from">${[['bt0', '백테스트0'], ['bt', '백테스트1'], ['bt11', '백테스트1-1'], ['bt2', '백테스트2'], ['bt4', '백테스트4 (과최적)'], ['bt5', '백테스트5 (동파)'], ['bt6', '백테스트6 (듀얼)'], ['bt7', '백테스트7 (선택학습)'], ['bt8', '백테스트8 (동일비중)'], ['bt9', '백테스트9 (노이즈강건)'], ['bt10', '백테스트10 (얼서)'], ['bt12', '백테스트11 (블랙스완)'], ['bt13', '백테스트12 (최종)'], ['bt14', '오파레짐법'], ['bt15', '백테스트13 (12월·흔들기 강건)'], ['bt16', '백테스트14 (12월·흔들기 제외)'], ['bt17', '백테스트15 (12월·전체 학습)'], ['bt18', '백테스트16 (12월·전체 학습·매도 0 이상)'], ['bt19', '백테스트17 (13년부터 학습·매도 0 이상)'], ['bt20', '백테스트18 (2티 최적화·전체 학습)'], ['bt21', '백테스트19 (2티 연합·여러 시작일)']].filter(([g]) => PAGES.some(([k]) => k === g)).map(([g, gl]) => { const ss = btGroup(g).sets || []; return ss.length ? `<optgroup label="${gl}">${ss.map(s => `<option value="${g}:${s.id}" ${s.name === t.from ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</optgroup>` : ''; }).join('')}</select></label>
@@ -2789,7 +2792,7 @@ function liveResHtml(t) { const L = computeLive(t); if (!L.ok) return '<div clas
   h += livePeriod(t, L) + liveDaily(t, L) + liveJournal(L);
   return h;
 }
-function liveSlotsSec(t) { return `<div class="sec"><h3>이 실전의 매매법·비중 <span class="small muted">백테스트와 따로 저장돼요</span></h3><div class="grid" style="gap:4px">${slotList(t.slots, 'live')}</div></div>`; }
+function liveSlotsSec(t) { return `<div class="sec"><h3>이 실전의 매매법·비중 <span class="small muted">백테스트와 따로 저장돼요 · 자본금 <b class="acc" data-effamt-tot="1">${money(+t.cap || 0)}</b> × 비중 = 매매법별 시작 금액</span></h3><div class="grid" style="gap:4px">${slotList(t.slots, 'live')}</div></div>`; }
 function livePeriod(t, L) {
   const ds = L.ds; const xl = []; let pm = ''; ds.forEach((d, i) => { const m = d.ymd.slice(0, 4); if (m !== pm) { xl.push([i, +d.ymd.slice(2, 4) + '월']); pm = m; } });
   const step = Math.max(1, Math.ceil(xl.length / 10)); const xl2 = xl.filter((_, i) => i % step === 0);
@@ -4009,7 +4012,7 @@ document.addEventListener('input', e => {
   if (d.set === 'cap') { const v = parseNum(t.value); if (!isFinite(v) || v <= 0) return t.classList.add('bad'); t.classList.remove('bad'); curSet().cap = v; saveLocal(); refreshResults(); return; }
   if (d.fee) { const v = parseNum(t.value); if (!isFinite(v) || v < 0) return t.classList.add('bad'); t.classList.remove('bad'); ST.fee = v; saveLocal(); invalidate(); refreshResults(); return; }
   if (d.lv === 'fee') { const v = parseNum(t.value); if (!isFinite(v) || v < 0) return t.classList.add('bad'); t.classList.remove('bad'); curLive().fee = v; saveLocal(); refreshResults(); return; }
-  if (d.lv === 'cap') { const v = parseNum(t.value); if (!isFinite(v) || v <= 0) return t.classList.add('bad'); t.classList.remove('bad'); curLive().cap = v; saveLocal(); refreshResults(); return; }
+  if (d.lv === 'cap') { const v = parseNum(t.value); if (!isFinite(v) || v <= 0) return t.classList.add('bad'); t.classList.remove('bad'); curLive().cap = v; saveLocal(); refreshResults(); liveAmtSync(); return; }
   if (d.orow && (d.f === 'min' || d.f === 'max' || d.f === 'step' || d.f === 'list' || d.f === 'fix')) { const c = optCfg(oKey()); c.rows[d.orow] = c.rows[d.orow] || {}; c.rows[d.orow][d.f] = t.value; saveLocal(); updOptCounts(); return; }
   if (d.oset && t.type !== 'checkbox' && t.tagName === 'INPUT') { const c = optCfg(oKey()); const v = parseNum(t.value); if (!isFinite(v)) return t.classList.add('bad'); t.classList.remove('bad'); c.set[d.oset] = v; saveLocal(); optSettingsChanged(d.oset); return; }
 });
@@ -4033,7 +4036,8 @@ function autoBalanceW(slots, ed) { // v28.3: 슬라이더로 한 칸을 바꾸�
   others.forEach(s => { s.w = cur > 0 ? (+s.w || 0) * rest / cur : rest / others.length; s.w = Math.max(0, Math.round(s.w * 2) / 2); });
   let diff = Math.round((rest - others.reduce((a, s) => a + s.w, 0)) * 2) / 2; const big = others.slice().sort((a, b) => b.w - a.w);
   for (const s of big) { if (!diff) break; const nw = Math.max(0, s.w + diff); diff -= nw - s.w; s.w = nw; } }
-function syncWInputs(slots, except) { const eff = effSlots(slots); slots.forEach((s, i) => { $$(`[data-slotw="${s.id}"]`).forEach(el => { if (el !== except) el.value = el.type === 'range' ? String(+s.w || 0) : String(+(+s.w).toFixed(1)); if (el.type === 'range' && el.nextElementSibling) el.nextElementSibling.textContent = String(+(+s.w).toFixed(1)); }); const ef = $(`[data-effw="${s.id}"]`); if (ef) ef.textContent = '(실제 ' + (+eff[i].w.toFixed(1)) + '%)'; });
+function liveAmtSync() { if (!$('[data-effamt]')) return; const t = curLive(), on = t.slots.filter(s => !s.off), eo = effSlots(on); t.slots.forEach(s => { const el = $(`[data-effamt="${s.id}"]`); if (el) { const k = on.indexOf(s); el.textContent = money((+t.cap || 0) * (k < 0 ? 0 : +eo[k].w || 0) / 100); } }); const tot = $('[data-effamt-tot]'); if (tot) tot.textContent = money(+t.cap || 0); } // v28.74
+function syncWInputs(slots, except) { liveAmtSync(); const eff = effSlots(slots); slots.forEach((s, i) => { $$(`[data-slotw="${s.id}"]`).forEach(el => { if (el !== except) el.value = el.type === 'range' ? String(+s.w || 0) : String(+(+s.w).toFixed(1)); if (el.type === 'range' && el.nextElementSibling) el.nextElementSibling.textContent = String(+(+s.w).toFixed(1)); }); const ef = $(`[data-effw="${s.id}"]`); if (ef) ef.textContent = '(실제 ' + (+eff[i].w.toFixed(1)) + '%)'; });
   const sl = $(`[data-wsum]`); if (sl) sl.outerHTML = wsumHtml(slots); }
 function setOpt(scope, path, v) { const owner = scope === 'live' ? curLive() : curSet(); owner.opts = Object.assign(defOpts(), owner.opts || {}); const [a, b] = path.split('.'); if (b) owner.opts[a] = Object.assign({}, owner.opts[a], { [b]: v }); else owner.opts[a] = v; saveLocal(); }
 function updOptCounts() { const sp = optSpace(oKey()); sp.P.forEach(({ d, v }) => { const pe = $(`[data-oprev="${CSS.escape(d.id)}"]`), ce = $(`[data-ocnt="${CSS.escape(d.id)}"]`); if (pe) { pe.textContent = v.preview; pe.className = 'l small hide-m ' + (v.n ? 'muted' : 'neg'); } if (ce) { ce.textContent = v.n ? v.n.toLocaleString() : '—'; ce.className = v.n ? '' : 'neg'; } });
