@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>트레이딩 랩 주간RSI v28.68</title>
+<title>트레이딩 랩 주간RSI v28.69</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>:root{--bg:#0A1428;--p1:#0E1A33;--p2:#13223F;--p3:#16264A;--ln:#24365C;--ln2:#1A2A4A;--bd:#2F4675;--tx:#E8EEF8;--t2:#B7C4DC;--t3:#9AABC9;--t4:#5E7299;--ac:#5AA9FF;--ac2:#7CC4FF;--acb:#1B3A70;--or:#F2A24A;--gr:#7FD69A;--rd:#FF8A7A;--rd2:#E0645A;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -129,7 +129,7 @@ header nav{display:none!important;flex-basis:100%;order:3;border-top:1px solid v
 .rshelp{width:100%;margin-top:2px}.rshelp summary{cursor:pointer;color:var(--ac2);font-size:11px;list-style:none;display:inline}.rshelp summary::-webkit-details-marker{display:none}.rshelp[open]{background:var(--p2);border:1px solid var(--ln);border-radius:6px;padding:4px 8px}
 </style></head>
 <body>
-<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#d9822b">주간RSI</span> <span class="ver">v28.68</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
+<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#d9822b">주간RSI</span> <span class="ver">v28.69</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
 <div class="hdr-r"><span id="datadate" class="mono"></span><span id="sync">☁</span><button class="btn sm" data-act="cloud" title="이 기기의 설정·프리셋·실전·최적화 기록을 클라우드에 올려요. 다른 기기는 새로고침하면 받아요">☁ 전체 저장</button></div></header>
 <main id="app"></main>
 <script type="text/plain" id="fast-src">// ===== 최적화용 경량 엔진 (Web Worker) — 사이트 엔진과 연도별 수익률·MDD 동일 =====
@@ -2218,7 +2218,7 @@ function fastOnMessage(msg) {
 }
 
 // ===== 앱 공통: 상태·저장·입력·유틸 =====
-const APP_VER = 'v28.68';
+const APP_VER = 'v28.69';
 const ED = 'RSI'; // 'BEST' = SOXL추천판
 const LS_KEY = TK === 'SOXL' ? 'tlab_state_v1' : 'tlab_' + TK.toLowerCase() + '_state_v1';
 const SUPABASE_URL = 'https://geknetdxopjpyuhpmyyp.supabase.co';
@@ -2402,7 +2402,7 @@ function wsumHtml(slots) { slots = slots.filter(s => !s.off); const lk = slots.f
     return `<span class="${bad ? 'neg' : 'acc'}" data-wsum>매매법 비율 합 ${+S.toFixed(1)}%${bad ? ' — 100%로 맞춰주세요' : ''} · 실제 매매 ${+(100 - lk.w).toFixed(1)}% + 현금 ${+(+lk.w).toFixed(1)}%${bad ? ' (지금 실제 합 ' + (+ws.toFixed(1)) + '%)' : ''}</span>`; }
   const bad = Math.abs(ws - 100) > 0.05; return `<span class="${ws > 100.05 ? 'neg' : bad ? 'orc' : 'muted'}" data-wsum>비중 합 ${+ws.toFixed(1)}%${ws > 100.05 ? ' — 100% 초과, 줄여주세요' : ws < 99.95 ? ' · 미배정 ' + (+(100 - ws).toFixed(1)) + '%는 현금' : ''}</span>`; }
 function computePortfolio(slots, cap, baseFy, endYmd, capture, opts) {
-  opts = Object.assign({}, opts || {}, { maf: { on: false } }); slots = slots.filter(s => !s.off); const hasCash = slots.some(s => s.type === 'cash' && +s.w > 0); slots = effSlots(slots); /* 이평선 필터 사용 안 함 */ const rows = assetRows(endYmd ? DATA.filter(r => r[0] <= endYmd) : DATA); const fee = (+ST.fee || 0) / 100;
+  opts = Object.assign({}, opts || {}, { maf: { on: false } }); slots = slots.filter(s => !s.off); const hasCash = slots.some(s => s.type === 'cash' && +s.w > 0); slots = effSlots(slots); /* 이평선 필터 사용 안 함 */ const rows = assetRows(endYmd ? DATA.filter(r => r[0] <= endYmd) : DATA); const fee = (opts.fee != null ? +opts.fee : (+ST.fee || 0)) / 100;
   const act = slots.filter(s => +s.w > 0 && s.type !== 'cash'); const wsum = slots.reduce((a, s) => a + (+s.w || 0), 0); const cashW = slots.filter(s => s.type === 'cash').reduce((a, s) => a + (+s.w || 0), 0) + Math.max(0, 100 - slots.reduce((a, s) => a + (+s.w || 0), 0));
   const res = runSlots(act, cap, baseFy, rows, capture, fee);
   let W = act.map(s => s.w / 100).concat(cashW > 0 ? [cashW / 100] : []);
@@ -2700,9 +2700,10 @@ function modesAt(endYmd, threePs) { // endYmd 다음 거래일의 모드
   return Object.assign(nextDayModes(threePs), { known: false });
 }
 const LIVE = { cache: {} };
-function liveOpts(t) { const o = Object.assign(defOpts(), t.opts || {}); return { rebal: 'none', reset: o.reset, maf: o.maf, stop: { on: false } }; }
+function liveFee(t) { return t && t.fee != null && isFinite(+t.fee) ? +t.fee : 0.07; } // v28.69: 실전 탭별 수수료(백테스트와 독립)
+function liveOpts(t) { const o = Object.assign(defOpts(), t.opts || {}); return { rebal: 'none', reset: o.reset, maf: o.maf, stop: { on: false }, fee: liveFee(t) }; }
 function computeLive(t) {
-  const end = (t.end && t.end < lastYmd() ? tradingOnOrBefore(t.end) : null) || lastYmd(); const O = liveOpts(t); const key = JSON.stringify([t.start, end, t.cap, t.slots.map(s => [s.type, s.w, s.p, s.lock, s.off]), ST.fee, DATA.length, O]);
+  const end = (t.end && t.end < lastYmd() ? tradingOnOrBefore(t.end) : null) || lastYmd(); const O = liveOpts(t); const key = JSON.stringify([t.start, end, t.cap, t.slots.map(s => [s.type, s.w, s.p, s.lock, s.off]), liveFee(t), DATA.length, O]);
   if (LIVE.cache[t.id] && LIVE.cache[t.id].key === key) return LIVE.cache[t.id];
   const st = t.start, fy = y => (y >= st ? 1 : 0); const cap = +t.cap || 0; const R = computePortfolio(t.slots, cap, fy, end, true, O);
   const ds = R.days.filter(d => d.y === 1); const out = { key, R, ds, end, ok: ds.length > 0 };
@@ -2712,7 +2713,7 @@ function computeLive(t) {
     const lc = DATA[dateIdxMap[end]][1];
     // 옵션(리셋·이평필터) 켜면: 마지막 재시작 시점의 실제 금액으로 엔진을 다시 돌려 주문 수량 계산
     let ordRes = R.res, Sx = null; const T = R.doTR ? R.D[1] : null; out.off = !!(T && T.off); out.tr = T;
-    if (T && !T.off) { const act = R.res.map(x => x.slot); const rows = DATA.filter(r => r[0] <= end); ordRes = runSlots(act, cap, fyWithBreaks(fy, R.breaks), rows, true, (+ST.fee || 0) / 100, act.map((s, i) => cap * T.a[i])); }
+    if (T && !T.off) { const act = R.res.map(x => x.slot); const rows = DATA.filter(r => r[0] <= end); ordRes = runSlots(act, cap, fyWithBreaks(fy, R.breaks), rows, true, liveFee(t) / 100, act.map((s, i) => cap * T.a[i])); }
     if (T) Sx = R.trRes.map(x => x.r.series);
     let k3 = 0;
     out.per = R.res.map((x, i) => { const ser = x.r.series; let pk2 = 1, mdd = 0, v = 1; ds.forEach(d => { const m = ser[d.ymd]; if (m != null) { v = m; if (v > pk2) pk2 = v; mdd = Math.min(mdd, (v / pk2 - 1) * 100); } });
@@ -2765,7 +2766,7 @@ function renderLive() {
       <label class="f">시작일<input class="in mono" type="text" inputmode="numeric" placeholder="20261001" data-lv="start" value="${ymdToIso(t.start)}"></label>
       <label class="f">종료일 <span class="dim">(비우면 최신)</span><input class="in mono" type="text" inputmode="numeric" placeholder="비우면 최신" data-lv="end" value="${ymdToIso(t.end)}"></label>
       <label class="f" style="grid-column:span 1">자본금${numInput({ v: t.cap, step: 1000, attrs: 'data-lv="cap"' })}</label>
-      <label class="f" title="모든 백테스트·실전 계산에 같이 쓰는 수수료(한쪽, %). 여기서 바꾸면 백테스트 탭에도 그대로 적용돼요">수수료%${numInput({ v: ST.fee, step: 0.01, attrs: 'data-fee="1"' })}</label>
+      <label class="f" title="이 실전 탭만의 수수료(한쪽, %). 백테스트 탭 수수료와 따로예요. 기본 0.07">수수료%${numInput({ v: liveFee(t), step: 0.01, attrs: 'data-lv="fee"' })}</label>
       <label class="f">백테스트 설정<select class="in" id="lv-from">${[['bt0', '백테스트0'], ['bt', '백테스트1'], ['bt11', '백테스트1-1'], ['bt2', '백테스트2'], ['bt4', '백테스트4 (과최적)'], ['bt5', '백테스트5 (동파)'], ['bt6', '백테스트6 (듀얼)'], ['bt7', '백테스트7 (선택학습)'], ['bt8', '백테스트8 (동일비중)'], ['bt9', '백테스트9 (노이즈강건)'], ['bt10', '백테스트10 (얼서)'], ['bt12', '백테스트11 (블랙스완)'], ['bt13', '백테스트12 (최종)'], ['bt14', '오파레짐법'], ['bt15', '백테스트13 (12월·흔들기 강건)'], ['bt16', '백테스트14 (12월·흔들기 제외)'], ['bt17', '백테스트15 (12월·전체 학습)'], ['bt18', '백테스트16 (12월·전체 학습·매도 0 이상)'], ['bt19', '백테스트17 (13년부터 학습·매도 0 이상)'], ['bt20', '백테스트18 (2티 최적화·전체 학습)'], ['bt21', '백테스트19 (2티 연합·여러 시작일)'], ['bt23', '백테스트20 (SOXL+TQQQ 연합)']].filter(([g]) => PAGES.some(([k]) => k === g)).map(([g, gl]) => { const ss = btGroup(g).sets || []; return ss.length ? `<optgroup label="${gl}">${ss.map(s => `<option value="${g}:${s.id}" ${s.name === t.from ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</optgroup>` : ''; }).join('')}</select></label>
       <div class="row" style="align-self:end"><button class="btn" data-act="live-import">다시 가져오기</button><button class="btn" data-act="live-save0" title="지금 이 실전 탭의 매매법·비중·옵션을 백테스트0에 세트로 저장">백테스트0에 저장</button><span class="small muted">현재: ${esc(t.from || '—')} · 기준일 ${ymdFmt(L.end)}</span></div></div>${optsBox(liveOpts(t), 'live', false, false)}</div>`;
   return h + '<div id="lv-res" class="grid">' + liveResHtml(t) + '</div>' + liveSlotsSec(t);
@@ -4016,6 +4017,7 @@ document.addEventListener('input', e => {
   if (d.sig) { const v = parseNum(t.value); if (!isFinite(v) || v <= 0) return t.classList.add('bad'); t.classList.remove('bad'); sigCfg()[d.sig] = v; saveLocal(); debounce('sig', () => { SIGC = null; const a = document.activeElement; const k = a && a.dataset ? a.dataset.sig : null; render(); if (k) { const e2 = $(`[data-sig="${k}"]`); if (e2) { e2._noSel = true; e2.focus(); } } }, 500); return; }
   if (d.set === 'cap') { const v = parseNum(t.value); if (!isFinite(v) || v <= 0) return t.classList.add('bad'); t.classList.remove('bad'); curSet().cap = v; saveLocal(); refreshResults(); return; }
   if (d.fee) { const v = parseNum(t.value); if (!isFinite(v) || v < 0) return t.classList.add('bad'); t.classList.remove('bad'); ST.fee = v; saveLocal(); invalidate(); refreshResults(); return; }
+  if (d.lv === 'fee') { const v = parseNum(t.value); if (!isFinite(v) || v < 0) return t.classList.add('bad'); t.classList.remove('bad'); curLive().fee = v; saveLocal(); refreshResults(); return; }
   if (d.lv === 'cap') { const v = parseNum(t.value); if (!isFinite(v) || v <= 0) return t.classList.add('bad'); t.classList.remove('bad'); curLive().cap = v; saveLocal(); refreshResults(); return; }
   if (d.orow && (d.f === 'min' || d.f === 'max' || d.f === 'step' || d.f === 'list' || d.f === 'fix')) { const c = optCfg(oKey()); c.rows[d.orow] = c.rows[d.orow] || {}; c.rows[d.orow][d.f] = t.value; saveLocal(); updOptCounts(); return; }
   if (d.oset && t.type !== 'checkbox' && t.tagName === 'INPUT') { const c = optCfg(oKey()); const v = parseNum(t.value); if (!isFinite(v)) return t.classList.add('bad'); t.classList.remove('bad'); c.set[d.oset] = v; saveLocal(); optSettingsChanged(d.oset); return; }
