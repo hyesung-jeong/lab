@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>try{localStorage.setItem('lab_tk','TQQQ')}catch(e){}</script>
-<title>트레이딩 랩 TQQQ v28.70</title>
+<title>트레이딩 랩 TQQQ v28.71</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>:root{--bg:#0A1428;--p1:#0E1A33;--p2:#13223F;--p3:#16264A;--ln:#24365C;--ln2:#1A2A4A;--bd:#2F4675;--tx:#E8EEF8;--t2:#B7C4DC;--t3:#9AABC9;--t4:#5E7299;--ac:#5AA9FF;--ac2:#7CC4FF;--acb:#1B3A70;--or:#F2A24A;--gr:#7FD69A;--rd:#FF8A7A;--rd2:#E0645A;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -126,10 +126,11 @@ tr.clk:hover td{background:var(--p3)}tr.clk.on td{background:var(--acb)}
 .swg.sw3{border-color:#c07a2a;background:#2a1c0c}.swg.sw3 button{color:#f5dcc0!important;border-right-color:#c07a2a!important}.swg.sw3 button.on{background:#d9822b!important}
 .swg.sw2{border-color:#3d6fb5;background:#0f1d36}.swg.sw2 button{color:#cfdcf5!important;border-right-color:#3d6fb5!important}.swg.sw2 button.on{background:#2f6fd0!important}
 header nav{flex-basis:100%;order:3;border-top:1px solid var(--ln);padding-top:3px}header .hdr-r{order:2}
+.optbox .ckrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:28px;padding:2px 6px;border:1px solid var(--ln);border-radius:6px;background:var(--p2)}.optbox label.ck{display:inline-flex!important;align-items:center;gap:4px;margin:0;font-size:12px;color:var(--tx);white-space:nowrap;cursor:pointer;padding:2px 6px;border-radius:5px;background:var(--p3)}.optbox label.ck input{margin:0;width:14px;height:14px}.optbox .tmode{font-size:11px;color:var(--t2);white-space:nowrap}.optbox .tmode b{color:var(--gr)}
 .rshelp{width:100%;margin-top:2px}.rshelp summary{cursor:pointer;color:var(--ac2);font-size:11px;list-style:none;display:inline}.rshelp summary::-webkit-details-marker{display:none}.rshelp[open]{background:var(--p2);border:1px solid var(--ln);border-radius:6px;padding:4px 8px}
 </style></head>
 <body>
-<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#1f6f43">TQQQ</span> <span class="ver">v28.70</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
+<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#1f6f43">TQQQ</span> <span class="ver">v28.71</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
 <div class="hdr-r"><span id="datadate" class="mono"></span><span id="sync">☁</span><button class="btn sm" data-act="cloud" title="이 기기의 설정·프리셋·실전·최적화 기록을 클라우드에 올려요. 다른 기기는 새로고침하면 받아요">☁ 전체 저장</button></div></header>
 <main id="app"></main>
 <script type="text/plain" id="fast-src">// ===== 최적화용 경량 엔진 (Web Worker) — 사이트 엔진과 연도별 수익률·MDD 동일 =====
@@ -2199,7 +2200,7 @@ function fastOnMessage(msg) {
 }
 
 // ===== 앱 공통: 상태·저장·입력·유틸 =====
-const APP_VER = 'v28.70';
+const APP_VER = 'v28.71';
 const ED = ''; // 'BEST' = SOXL추천판
 const LS_KEY = TK === 'SOXL' ? 'tlab_state_v1' : 'tlab_' + TK.toLowerCase() + '_state_v1';
 const SUPABASE_URL = 'https://geknetdxopjpyuhpmyyp.supabase.co';
@@ -2474,6 +2475,7 @@ function paramPanel(slot) {
     if (slot.type === 'dongpa') h += `<label class="f" style="grid-column:span 2" title="비중이 균등이면 두 방식 결과가 같습니다">비중 적용 순서<select class="in" data-sp="${sid}" data-k="tierMode" data-txt="1"><option value="min" ${p.tierMode !== 'count' ? 'selected' : ''}>최소 — 비어 있는 가장 낮은 티어</option><option value="count" ${p.tierMode === 'count' ? 'selected' : ''}>보유 — 보유 수 + 1번째 (만능시트 '보유')</option></select></label>`;
     if (slot.type === 'dongpa') h += `<label class="f" style="grid-column:span 2" title="폭락신호 탭의 고점 경고(${TK} RSI 252 약세 다이버전스)가 확정된 다음 날부터 적용. 매매시트에는 없는 규칙입니다">Bear 고점 경고 뒤 휴식<select class="in" data-sp="${sid}" data-k="bearMode" data-txt="1"><option value="" ${!p.bearMode ? 'selected' : ''}>끔</option><option value="buy" ${p.bearMode === 'buy' ? 'selected' : ''}>매수 중단</option><option value="liq" ${p.bearMode === 'liq' ? 'selected' : ''}>전량 매도 후 매수 중단</option></select></label><label class="f">휴식 거래일<select class="in" data-sp="${sid}" data-k="bearN" data-txt="1">${[5, 10, 15, 20, 25, 30, 40, 60].map(v => `<option value="${v}" ${(+p.bearN || 20) === v ? 'selected' : ''}>${v}일</option>`).join('')}</select></label>`;
     if (slot.type === 'dual') h += `<label class="f" style="grid-column:span 2">방어 티어 비중 (/ 구분, 빈칸=균등)<input class="in" data-sp="${sid}" data-k="defW" data-txt="1" value="${esc(p.defW || '')}"></label>`;
+    if (slot.type === 'dual') h += `<div class="f optbox" style="grid-column:1/-1"><span>티어 방식</span><div class="ckrow"><span class="tmode" title="듀얼 엔진은 항상 이 방식 (듀얼스나이퍼 시트와 같음)">티어 방식: <b>최소</b> (비어 있는 가장 앞 칸부터 — 공T1·방T1부터)</span></div></div>`;
     return h + '</div></div>';
   }
   const ma = p.modeMethod === 'ma' || p.modeMethod === 'sma', mo = p.modeMethod === 'mom', ct = p.modeMethod === 'ctr' || p.modeMethod === 'sctr', pc = ma || mo || ct;
@@ -2481,7 +2483,7 @@ function paramPanel(slot) {
     ${pc && !ct ? `<label class="f">${mo ? '모멘텀 일수' : '이평 일수'}${numInput({ v: p.maN, step: 1, attrs: `data-sp="${sid}" data-k="maN"` })}</label>` : ''}
     <label class="f">${mo ? '바닥 미만%' : ma || ct ? '바닥 이격%' : 'RSI 바닥'}${numInput({ v: p.rsiMin, step: pc ? 0.25 : 1, neg: pc, attrs: `data-sp="${sid}" data-k="rsiMin"` })}</label>
     <label class="f">${mo ? '천장 초과%' : ma || ct ? '천장 이격%' : 'RSI 천장'}${numInput({ v: p.rsiMax, step: pc ? 0.25 : 1, neg: pc, attrs: `data-sp="${sid}" data-k="rsiMax"` })}</label>
-    <label class="f">복리 반영%${numInput({ v: p.comp, step: 1, attrs: `data-sp="${sid}" data-k="comp"` })}</label><label class="f">손실 반영%${numInput({ v: p.loss, step: 1, attrs: `data-sp="${sid}" data-k="loss"` })}</label><label class="f" title="이 거래일 수마다 그동안 실현손익 합에 복리/손실 반영% 적용 (시트의 투자금 갱신 주기, 1 = 매일)">갱신 주기(일)${numInput({ v: p.cyc || 1, step: 1, attrs: `data-sp="${sid}" data-k="cyc"` })}</label><label class="f" title="0 = 끔. 예 -20: 주문가 아래 -20% 범위까지 추가 LOC 주문 (시트의 추가 매수 범위, 정량매수 해제와 같음). 마지막 티어는 추가 주문 없음">추가주문 범위%${numInput({ v: p.xr || 0, step: 1, neg: true, attrs: `data-sp="${sid}" data-k="xr"` })}</label><label class="f" title="기본 주문 포함 주문 건수 (시트의 추가 주문 건수 고정)">추가주문 건수${numInput({ v: p.xn || 4, step: 1, attrs: `data-sp="${sid}" data-k="xn"` })}</label><label class="f" title="시트의 '매도날 매수X': 매수 주문가를 보유분 중 가장 낮은 매도목표가−0.01 이하로 제한 (같은 날 익절과 매수가 겹치지 않게)"><input type="checkbox" data-sp="${sid}" data-k="nbs" ${p.nbs ? 'checked' : ''}> 매도날 매수X</label><label class="f" title="시트의 'MOC날 매수': 매도날 매수X를 켰을 때, 손절일수가 차서 MOC 매도하는 날에도 매수할지"><input type="checkbox" data-sp="${sid}" data-k="mocb" ${p.mocb !== false ? 'checked' : ''}> MOC날 매수</label><label class="f" title="라오140식 변동성 정규화: 매도목표% × v^지수 (v = 최근 20일 일간 변동성 ÷ 4%, 0.5~2로 제한, 매수 전날 값). 0이면 끔">정규화 지수${numInput({ v: p.vn || 0, step: 0.05, attrs: `data-sp="${sid}" data-k="vn"` })}</label></div>`;
+    <label class="f">복리 반영%${numInput({ v: p.comp, step: 1, attrs: `data-sp="${sid}" data-k="comp"` })}</label><label class="f">손실 반영%${numInput({ v: p.loss, step: 1, attrs: `data-sp="${sid}" data-k="loss"` })}</label><label class="f" title="이 거래일 수마다 그동안 실현손익 합에 복리/손실 반영% 적용 (시트의 투자금 갱신 주기, 1 = 매일)">갱신 주기(일)${numInput({ v: p.cyc || 1, step: 1, attrs: `data-sp="${sid}" data-k="cyc"` })}</label><label class="f" title="0 = 끔. 예 -20: 주문가 아래 -20% 범위까지 추가 LOC 주문 (시트의 추가 매수 범위, 정량매수 해제와 같음). 마지막 티어는 추가 주문 없음">추가주문 범위%${numInput({ v: p.xr || 0, step: 1, neg: true, attrs: `data-sp="${sid}" data-k="xr"` })}</label><label class="f" title="기본 주문 포함 주문 건수 (시트의 추가 주문 건수 고정)">추가주문 건수${numInput({ v: p.xn || 4, step: 1, attrs: `data-sp="${sid}" data-k="xn"` })}</label><div class="f optbox" style="grid-column:1/-1"><span>매매 옵션 <span class="dim">(만능 시트와 같은 이름)</span></span><div class="ckrow"><label class="ck" title="시트의 '매도날 매수X': 매수 주문가를 보유분 중 가장 낮은 매도목표가−0.01 이하로 제한 (같은 날 익절과 매수가 겹치지 않게)"><input type="checkbox" data-sp="${sid}" data-k="nbs" ${p.nbs ? 'checked' : ''}>매도날 매수X</label><label class="ck" title="시트의 'MOC날 매수': 매도날 매수X를 켰을 때, 손절일수가 차서 MOC 매도하는 날에도 매수할지"><input type="checkbox" data-sp="${sid}" data-k="mocb" ${p.mocb !== false ? 'checked' : ''}>MOC날 매수</label><span class="tmode" title="3모드·2티 엔진은 항상 이 방식 (만능 시트와 같음). 예: 1·2·3티어 보유 중 1티어만 팔리면 다음 매수는 3티어(보유 2 + 1)">티어 방식: <b>보유</b> (보유 수 + 1)</span></div></div><label class="f" title="라오140식 변동성 정규화: 매도목표% × v^지수 (v = 최근 20일 일간 변동성 ÷ 4%, 0.5~2로 제한, 매수 전날 값). 0이면 끔">정규화 지수${numInput({ v: p.vn || 0, step: 0.05, attrs: `data-sp="${sid}" data-k="vn"` })}</label></div>`;
   h += '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:5px">';
   for (const m of ['SF', 'Middle', 'AG']) { const t = p[m]; const n = +t.n; const ws = t.weight.slice(0, n).reduce((a, b) => a + +b, 0);
     h += `<div style="min-width:0"><div class="row" style="gap:4px"><span class="chip m-${m}">${p.modeMethod === 'reg' ? { SF: '안정', Middle: '승부', AG: '위험' }[m] : MODE_KO[m]}</span><span class="small muted">분할</span>${numInput({ v: n, step: 1, w: '54px', attrs: `data-sp="${sid}" data-k="${m}.n" data-struct="1"` })}<span class="small ${Math.abs(ws - 100) > 0.01 ? 'orc' : 'dim'}">비중합 ${+ws.toFixed(2)}%</span></div>
