@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>try{localStorage.setItem('lab_tk','TQQQ')}catch(e){}</script>
-<title>트레이딩 랩 적립 v28.75</title>
+<title>트레이딩 랩 적립 v28.76</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>:root{--bg:#0A1428;--p1:#0E1A33;--p2:#13223F;--p3:#16264A;--ln:#24365C;--ln2:#1A2A4A;--bd:#2F4675;--tx:#E8EEF8;--t2:#B7C4DC;--t3:#9AABC9;--t4:#5E7299;--ac:#5AA9FF;--ac2:#7CC4FF;--acb:#1B3A70;--or:#F2A24A;--gr:#7FD69A;--rd:#FF8A7A;--rd2:#E0645A;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -130,7 +130,7 @@ input[type=date]{color-scheme:dark;cursor:pointer}.optbox .ckrow{display:flex;al
 .rshelp{width:100%;margin-top:2px}.rshelp summary{cursor:pointer;color:var(--ac2);font-size:11px;list-style:none;display:inline}.rshelp summary::-webkit-details-marker{display:none}.rshelp[open]{background:var(--p2);border:1px solid var(--ln);border-radius:6px;padding:4px 8px}
 </style></head>
 <body>
-<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#d9822b">적립</span> <span class="ver">v28.75</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
+<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#d9822b">적립</span> <span class="ver">v28.76</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
 <div class="hdr-r"><span id="datadate" class="mono"></span><span id="sync">☁</span><button class="btn sm" data-act="cloud" title="이 기기의 설정·프리셋·실전·최적화 기록을 클라우드에 올려요. 다른 기기는 새로고침하면 받아요">☁ 전체 저장</button></div></header>
 <main id="app"></main>
 <script type="text/plain" id="fast-src">// ===== 최적화용 경량 엔진 (Web Worker) — 사이트 엔진과 연도별 수익률·MDD 동일 =====
@@ -2200,7 +2200,7 @@ function fastOnMessage(msg) {
 }
 
 // ===== 앱 공통: 상태·저장·입력·유틸 =====
-const APP_VER = 'v28.75';
+const APP_VER = 'v28.76';
 const ED = 'DCA'; // 'BEST' = SOXL추천판
 const LS_KEY = TK === 'SOXL' ? 'tlab_state_v1' : 'tlab_' + TK.toLowerCase() + '_state_v1';
 const SUPABASE_URL = 'https://geknetdxopjpyuhpmyyp.supabase.co';
@@ -2241,8 +2241,8 @@ function defaultState() {
 let ST = null;
 function loadState() { try { const s = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); if (s && s.ver === 1) { if (s.btSwap) { const k = s.btSwap === true ? 'bt2' : s.btSwap; const t = s.bt; s.bt = s[k]; s[k] = t; s.btSwap = false; } return Object.assign(defaultState(), s); } } catch (e) { } return defaultState(); }
 function btSwapTo(p) { // 백테스트0·2 탭: 화면에 있는 동안만 ST.bt 자리에 그 탭의 세트를 놓음 (ST.btSwap = 지금 바꿔 놓은 탭)
-  if (!ST.bt2) ST.bt2 = { cur: null, sets: [] }; if (!ST.bt8) ST.bt8 = { cur: null, sets: [] }; if (!ST.bt9) ST.bt9 = { cur: null, sets: [] }; if (!ST.bt10) ST.bt10 = { cur: null, sets: [] }; if (!ST.bt12) ST.bt12 = { cur: null, sets: [] }; if (!ST.bt0) ST.bt0 = { cur: null, sets: [] }; if (!ST.bt11) ST.bt11 = { cur: null, sets: [] }; if (!ST.bt4) ST.bt4 = { cur: null, sets: [] }; if (!ST.bt5) ST.bt5 = { cur: null, sets: [] }; if (!ST.bt6) ST.bt6 = { cur: null, sets: [] }; if (!ST.bt7) ST.bt7 = { cur: null, sets: [] }; if (!ST.bt16) ST.bt16 = { cur: null, sets: [] }; if (!ST.bt17) ST.bt17 = { cur: null, sets: [] }; if (!ST.bt18) ST.bt18 = { cur: null, sets: [] }; if (!ST.bt19) ST.bt19 = { cur: null, sets: [] }; if (!ST.bt20) ST.bt20 = { cur: null, sets: [] }; if (!ST.bt21) ST.bt21 = { cur: null, sets: [] }; if (!ST.bt22) ST.bt22 = { cur: null, sets: [] }; if (ST.btSwap === true) ST.btSwap = 'bt2';
-  const want = (p === 'bt2' || p === 'bt0' || p === 'bt11' || p === 'bt4' || p === 'bt5' || p === 'bt6' || p === 'bt7' || p === 'bt8' || p === 'bt9' || p === 'bt10' || p === 'bt12' || p === 'bt13' || p === 'bt14' || p === 'bt15' || p === 'bt16' || p === 'bt17' || p === 'bt18' || p === 'bt19' || p === 'bt20' || p === 'bt21' || p === 'bt22') ? p : false, cur = ST.btSwap || false; if (cur === want) return;
+  if (!ST.bt2) ST.bt2 = { cur: null, sets: [] }; if (!ST.bt8) ST.bt8 = { cur: null, sets: [] }; if (!ST.bt9) ST.bt9 = { cur: null, sets: [] }; if (!ST.bt10) ST.bt10 = { cur: null, sets: [] }; if (!ST.bt12) ST.bt12 = { cur: null, sets: [] }; if (!ST.bt0) ST.bt0 = { cur: null, sets: [] }; if (!ST.bt24) ST.bt24 = { cur: null, sets: [] }; if (!ST.bt11) ST.bt11 = { cur: null, sets: [] }; if (!ST.bt4) ST.bt4 = { cur: null, sets: [] }; if (!ST.bt5) ST.bt5 = { cur: null, sets: [] }; if (!ST.bt6) ST.bt6 = { cur: null, sets: [] }; if (!ST.bt7) ST.bt7 = { cur: null, sets: [] }; if (!ST.bt16) ST.bt16 = { cur: null, sets: [] }; if (!ST.bt17) ST.bt17 = { cur: null, sets: [] }; if (!ST.bt18) ST.bt18 = { cur: null, sets: [] }; if (!ST.bt19) ST.bt19 = { cur: null, sets: [] }; if (!ST.bt20) ST.bt20 = { cur: null, sets: [] }; if (!ST.bt21) ST.bt21 = { cur: null, sets: [] }; if (!ST.bt22) ST.bt22 = { cur: null, sets: [] }; if (ST.btSwap === true) ST.btSwap = 'bt2';
+  const want = (p === 'bt2' || p === 'bt0' || p === 'bt24' || p === 'bt11' || p === 'bt4' || p === 'bt5' || p === 'bt6' || p === 'bt7' || p === 'bt8' || p === 'bt9' || p === 'bt10' || p === 'bt12' || p === 'bt13' || p === 'bt14' || p === 'bt15' || p === 'bt16' || p === 'bt17' || p === 'bt18' || p === 'bt19' || p === 'bt20' || p === 'bt21' || p === 'bt22') ? p : false, cur = ST.btSwap || false; if (cur === want) return;
   if (cur) { const t = ST.bt; ST.bt = ST[cur]; ST[cur] = t; ST.btSwap = false; }
   if (want && ST[want].sets.length) { const t = ST.bt; ST.bt = ST[want]; ST[want] = t; ST.btSwap = want; }
   if (typeof BT !== 'undefined') { BT.R = null; BT.selY = null; } }
@@ -2322,7 +2322,7 @@ function initInputs() {
 }
 
 // ===== 간단 SVG 차트 =====
-function CW(frac) { const w = Math.min(document.documentElement.clientWidth || window.innerWidth, 1500); const side = w > 900 ? (ST.page === 'opt' ? 346 : (ST.page === 'bt' || ST.page === 'bt2' || ST.page === 'bt0' || ST.page === 'bt11' || ST.page === 'bt4' || ST.page === 'bt5' || ST.page === 'bt6' || ST.page === 'bt7' || ST.page === 'bt8') ? 426 : 0) : 0; const main = w - (w > 900 ? 40 : 28) - side; return Math.max(260, Math.round(main * (frac || 1))); }
+function CW(frac) { const w = Math.min(document.documentElement.clientWidth || window.innerWidth, 1500); const side = w > 900 ? (ST.page === 'opt' ? 346 : (ST.page === 'bt' || ST.page === 'bt2' || ST.page === 'bt0' || ST.page === 'bt24' || ST.page === 'bt11' || ST.page === 'bt4' || ST.page === 'bt5' || ST.page === 'bt6' || ST.page === 'bt7' || ST.page === 'bt8') ? 426 : 0) : 0; const main = w - (w > 900 ? 40 : 28) - side; return Math.max(260, Math.round(main * (frac || 1))); }
 function lineChart(o) { // o:{w,h,series:[{pts:[[x,y]],color,dash,fill}],ymin,ymax,ylab:fn,xlab:[[x,label]],zero}
   const W = o.w || CW(), H = o.h || 140, L = 42, R = 6, T = 6, B = 16;
   let ymin = o.ymin, ymax = o.ymax; if (ymin == null || ymax == null) { let a = Infinity, b = -Infinity; o.series.forEach(s => s.pts.forEach(p => { if (p[1] < a) a = p[1]; if (p[1] > b) b = p[1]; })); if (ymin == null) ymin = a; if (ymax == null) ymax = b; }
@@ -2576,8 +2576,24 @@ function slotList(slots, kind) {
   h += `<div class="row small">${wsumHtml(slots)}<label class="row small muted" style="gap:3px"><input type="checkbox" data-act="slider-toggle" ${ST.slider ? 'checked' : ''}>슬라이더</label>
     <span class="sp" style="margin-left:auto"></span>${slots.length ? `<button class="btn sm" data-act="w-fill" title="${lk ? '마지막 매매법 비율로 합 100 맞추기' : (slots.some(x => x.type === 'cash') ? '현금 칸으로 합 100 맞추기' : '마지막 칸으로 합 100 맞추기')}" data-kind="${kind}">나머지 자동</button>` : ''}
     <button class="btn sm" data-act="slot-add" data-kind="${kind}" data-type="dongpa">+동파</button><button class="btn sm" data-act="slot-add" data-kind="${kind}" data-type="dual">+듀얼</button><button class="btn sm" data-act="slot-add" data-kind="${kind}" data-type="three">+3모드</button><button class="btn sm" data-act="slot-add" data-kind="${kind}" data-type="cash">+현금</button></div>`;
+  if (kind === 'bt' && ST.page === 'bt24') h += b0xHtml();
   return h;
 }
+// ===== v28.76 백테스트0-: 매매법(세트) 통째로 넣기 + 파라미터 체크해서 여러 개 넣기 =====
+const B0X = { open: null, sel: {} };
+function b0xHtml() {
+  const o = (v, t) => `<option value="${esc(v)}">${esc(t)}</option>`;
+  let h = `<div class="row small" style="gap:4px;margin-top:4px;flex-wrap:wrap"><button class="btn sm ${B0X.open === 'set' ? 'on' : ''}" data-act="b0x-open" data-m="set">＋매매법 넣기 (세트 통째로)</button><button class="btn sm ${B0X.open === 'pick' ? 'on' : ''}" data-act="b0x-open" data-m="pick">☑ 파라미터 골라 넣기 (여러 개)</button></div>`;
+  if (B0X.open === 'set') {
+    const gs = (typeof PAGES !== 'undefined' ? PAGES : []).filter(([k]) => /^bt/.test(k) && k !== 'bt24').map(([k, lab]) => { const ss = (btGroup(k) || {}).sets || []; return ss.length ? `<optgroup label="${esc(lab)}">${ss.map(x => o(k + '|' + x.id, x.name + ' · ' + (x.slots || []).filter(z => z.type !== 'cash').length + '슬롯')).join('')}</optgroup>` : ''; }).join('');
+    h += `<div class="optbox" style="margin-top:4px;padding:6px"><div class="row small" style="gap:4px;flex-wrap:wrap"><select class="in" id="b0x-set" style="max-width:360px">${gs}</select><button class="btn sm" data-act="b0x-set" data-m="rep">이걸로 바꾸기</button><button class="btn sm" data-act="b0x-set" data-m="add">뒤에 추가</button></div><div class="small dim" style="margin-top:3px">바꾸기 = 지금 슬롯을 지우고 그 매매법의 슬롯·비중·원금·시작월을 그대로 가져옴 · 추가 = 슬롯만 뒤에 붙임(비중은 '나머지 자동'이나 직접 맞추기)</div></div>`; }
+  if (B0X.open === 'pick') {
+    const n = Object.keys(B0X.sel).filter(k => B0X.sel[k]).length, seen = new Set();
+    const body = ['three', 'dongpa', 'dual'].map(t => sitePresetGroups(t).map(([lab, ps]) => { const l = ps.filter(p => !seen.has(p.id)); l.forEach(p => seen.add(p.id)); return l.length ? `<div class="b0g"><div class="small muted" style="margin:4px 0 1px">${TYPES[t]} · ${esc(lab)}</div>${l.map(p => `<label class="ck b0i" style="display:flex;gap:4px;padding:1px 2px"><input type="checkbox" data-b0p="${esc(p.id)}" ${B0X.sel[p.id] ? 'checked' : ''} onchange="b0xTick(this)"><span>${esc(p.name)}</span> <span class="dim small">${esc(presetSummary(p.type, p.p))}</span></label>`).join('')}</div>` : ''; }).join('')).join('');
+    h += `<div class="optbox" style="margin-top:4px;padding:6px"><div class="row small" style="gap:4px;flex-wrap:wrap;align-items:center"><input class="in" placeholder="이름 검색" oninput="b0xFilter(this.value)" style="width:170px"><span>선택 <b class="acc" id="b0x-n">${n}</b>개</span><button class="btn sm" data-act="b0x-pick">선택한 것 넣기</button><button class="btn sm" data-act="b0x-clr">선택 해제</button></div><div class="small dim" style="margin-top:2px">체크한 파라미터를 각각 슬롯으로 넣어요 · 비중은 남은 비중을 똑같이 나눔</div><div id="b0x-list" style="max-height:340px;overflow:auto;margin-top:3px">${body}</div></div>`; }
+  return h; }
+function b0xTick(el) { B0X.sel[el.dataset.b0p] = el.checked; const e = document.getElementById('b0x-n'); if (e) e.textContent = Object.keys(B0X.sel).filter(k => B0X.sel[k]).length; }
+function b0xFilter(q) { q = String(q || '').trim().toLowerCase(); $$('#b0x-list .b0i').forEach(el => { el.style.display = !q || el.textContent.toLowerCase().includes(q) ? 'flex' : 'none'; }); $$('#b0x-list .b0g').forEach(g => { g.style.display = [...g.querySelectorAll('.b0i')].some(x => x.style.display !== 'none') ? '' : 'none'; }); }
 function yearOpts(sel, from, to) { let h = ''; for (let y = from; y <= to; y++) h += `<option ${y === +sel ? 'selected' : ''}>${y}</option>`; return h; }
 function renderBacktest() {
   const set = curSet(); const ly = fiscalYear(lastYmd(), 1);
@@ -2754,7 +2770,7 @@ function renderLive() {
       <label class="f" title="시트와 같음: 종료일 전 거래일까지 계산하고, 종료일은 주문일이 됨">종료일 <span class="dim">(전날까지 계산 · 비우면 최신)</span>${dateBox('end', t.end, '비우면 최신')}</label>
       <label class="f" style="grid-column:span 1">자본금${numInput({ v: t.cap, step: 1000, attrs: 'data-lv="cap"' })}</label>
       <label class="f" title="이 실전 탭만의 수수료(한쪽, %). 백테스트 탭 수수료와 따로예요. 기본 0.07">수수료%${numInput({ v: liveFee(t), step: 0.01, attrs: 'data-lv="fee"' })}</label>
-      <label class="f">백테스트 설정<select class="in" id="lv-from">${[['bt0', '백테스트0'], ['bt', '백테스트1'], ['bt11', '백테스트1-1'], ['bt2', '백테스트2'], ['bt4', '백테스트4 (과최적)'], ['bt5', '백테스트5 (동파)'], ['bt6', '백테스트6 (듀얼)'], ['bt7', '백테스트7 (선택학습)'], ['bt8', '백테스트8 (동일비중)'], ['bt9', '백테스트9 (노이즈강건)'], ['bt10', '백테스트10 (얼서)'], ['bt12', '백테스트11 (블랙스완)'], ['bt13', '백테스트12 (최종)'], ['bt14', '오파레짐법'], ['bt15', '백테스트13 (12월·흔들기 강건)'], ['bt16', '백테스트14 (12월·흔들기 제외)'], ['bt17', '백테스트15 (12월·전체 학습)'], ['bt18', '백테스트16 (12월·전체 학습·매도 0 이상)'], ['bt19', '백테스트17 (13년부터 학습·매도 0 이상)'], ['bt20', '백테스트18 (2티 최적화·전체 학습)'], ['bt21', '백테스트19 (2티 연합·여러 시작일)']].filter(([g]) => PAGES.some(([k]) => k === g)).map(([g, gl]) => { const ss = btGroup(g).sets || []; return ss.length ? `<optgroup label="${gl}">${ss.map(s => `<option value="${g}:${s.id}" ${s.name === t.from ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</optgroup>` : ''; }).join('')}</select></label>
+      <label class="f">백테스트 설정<select class="in" id="lv-from">${[['bt0', '백테스트0'], ['bt24', '백테스트0-'], ['bt', '백테스트1'], ['bt11', '백테스트1-1'], ['bt2', '백테스트2'], ['bt4', '백테스트4 (과최적)'], ['bt5', '백테스트5 (동파)'], ['bt6', '백테스트6 (듀얼)'], ['bt7', '백테스트7 (선택학습)'], ['bt8', '백테스트8 (동일비중)'], ['bt9', '백테스트9 (노이즈강건)'], ['bt10', '백테스트10 (얼서)'], ['bt12', '백테스트11 (블랙스완)'], ['bt13', '백테스트12 (최종)'], ['bt14', '오파레짐법'], ['bt15', '백테스트13 (12월·흔들기 강건)'], ['bt16', '백테스트14 (12월·흔들기 제외)'], ['bt17', '백테스트15 (12월·전체 학습)'], ['bt18', '백테스트16 (12월·전체 학습·매도 0 이상)'], ['bt19', '백테스트17 (13년부터 학습·매도 0 이상)'], ['bt20', '백테스트18 (2티 최적화·전체 학습)'], ['bt21', '백테스트19 (2티 연합·여러 시작일)']].filter(([g]) => PAGES.some(([k]) => k === g)).map(([g, gl]) => { const ss = btGroup(g).sets || []; return ss.length ? `<optgroup label="${gl}">${ss.map(s => `<option value="${g}:${s.id}" ${s.name === t.from ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</optgroup>` : ''; }).join('')}</select></label>
       <div class="row" style="align-self:end"><button class="btn" data-act="live-import">다시 가져오기</button><button class="btn" data-act="live-save0" title="지금 이 실전 탭의 매매법·비중·옵션을 백테스트0에 세트로 저장">백테스트0에 저장</button><span class="small muted">현재: ${esc(t.from || '—')} · 기준일 ${ymdFmt(L.end)}</span></div></div>${optsBox(liveOpts(t), 'live', false, false)}</div>`;
   return h + '<div id="lv-res" class="grid">' + liveResHtml(t) + '</div>' + liveSlotsSec(t);
 }
@@ -3880,12 +3896,12 @@ function narrowRanges() { const R = RUN; if (!R) return; const L = R.recs.filter
   saveLocal(); toast('상위 ' + top.length + '개가 쓰는 값으로 범위를 좁혔어요'); }
 
 // ===== 라우터·이벤트·시작 =====
-const PAGES = [['dash', '대시보드'], ['cmp', '비교']].concat(TK === 'TQQQ' ? [['bt', '백테스트1']] : [['bt0', '백테스트0']].concat(TK === 'SOXL' ? [] : [['bt', '백테스트1'], ['bt11', '백테스트1-1']])).concat(TK === 'SOXL' ? [['bt5', '백테스트5 (동파)'], ['bt6', '백테스트6 (듀얼)'], ['bt14', '오파레짐법'], ['bt15', '백테스트13 (12월·흔들기 강건)'], ['bt16', '백테스트14 (12월·흔들기 제외)'], ['bt17', '백테스트15 (12월·전체 학습)'], ['bt18', '백테스트16 (12월·전체 학습·매도 0 이상)'], ['bt19', '백테스트17 (13년부터 학습·매도 0 이상)'], ['bt20', '백테스트18 (2티 최적화·전체 학습)'], ['bt21', '백테스트19 (2티 연합·여러 시작일)']] : TK === 'TQQQ' ? [['bt7', '백테스트7 (TQ 학습)']] : []).concat([ ['opt', '최적화']].concat(TK === 'SOXL' ? [] : [['live', '실전현황']]).concat(TK === 'TQQQ' ? [['hm', '항공모함'], ['wdr', '위대리'], ['ibs', 'IBS']] : []).concat([ ['bs', '블랙스완'], ['price', '주가 데이터'], ['memo', '메모장']]));
+const PAGES = [['dash', '대시보드'], ['cmp', '비교']].concat(TK === 'TQQQ' ? [['bt', '백테스트1']] : [['bt0', '백테스트0'], ['bt24', '백테스트0-']].concat(TK === 'SOXL' ? [] : [['bt', '백테스트1'], ['bt11', '백테스트1-1']])).concat(TK === 'SOXL' ? [['bt5', '백테스트5 (동파)'], ['bt6', '백테스트6 (듀얼)'], ['bt14', '오파레짐법'], ['bt15', '백테스트13 (12월·흔들기 강건)'], ['bt16', '백테스트14 (12월·흔들기 제외)'], ['bt17', '백테스트15 (12월·전체 학습)'], ['bt18', '백테스트16 (12월·전체 학습·매도 0 이상)'], ['bt19', '백테스트17 (13년부터 학습·매도 0 이상)'], ['bt20', '백테스트18 (2티 최적화·전체 학습)'], ['bt21', '백테스트19 (2티 연합·여러 시작일)']] : TK === 'TQQQ' ? [['bt7', '백테스트7 (TQ 학습)']] : []).concat([ ['opt', '최적화']].concat(TK === 'SOXL' ? [] : [['live', '실전현황']]).concat(TK === 'TQQQ' ? [['hm', '항공모함'], ['wdr', '위대리'], ['ibs', 'IBS']] : []).concat([ ['bs', '블랙스완'], ['price', '주가 데이터'], ['memo', '메모장']]));
 function invalidate() { BT.R = null; LIVE.cache = {}; WEEKS = null; }
-function pageHtml() { const p = ST.page; try { return (p === 'bt' || p === 'bt2' || p === 'bt0' || p === 'bt11' || p === 'bt4' || p === 'bt5' || p === 'bt6' || p === 'bt7' || p === 'bt8' || p === 'bt9' || p === 'bt10' || p === 'bt12' || p === 'bt13' || p === 'bt14' || p === 'bt15' || p === 'bt16' || p === 'bt17' || p === 'bt18' || p === 'bt19' || p === 'bt20' || p === 'bt21' || p === 'bt22') ? renderBacktest() : p === 'opt' ? renderOpt() : p === 'live' ? renderLive() : p === 'wdr' ? renderWdr() : p === 'ibs' ? renderIbs() : p === 'hm' ? renderHm() : p === 'dca' ? renderDca() : p === 'price' ? renderPrice() : p === 'sig' ? renderSig() : p === 'rsi' ? renderRsiW() : p === 'cmp' ? renderCmp() : p === 'memo' ? renderMemo() : p === 'bs' ? renderBs() : renderDash(); } catch (e) { console.error(e); return `<div class="sec neg">화면 오류: ${esc(e.message)}</div>`; } }
+function pageHtml() { const p = ST.page; try { return (p === 'bt' || p === 'bt2' || p === 'bt0' || p === 'bt24' || p === 'bt11' || p === 'bt4' || p === 'bt5' || p === 'bt6' || p === 'bt7' || p === 'bt8' || p === 'bt9' || p === 'bt10' || p === 'bt12' || p === 'bt13' || p === 'bt14' || p === 'bt15' || p === 'bt16' || p === 'bt17' || p === 'bt18' || p === 'bt19' || p === 'bt20' || p === 'bt21' || p === 'bt22') ? renderBacktest() : p === 'opt' ? renderOpt() : p === 'live' ? renderLive() : p === 'wdr' ? renderWdr() : p === 'ibs' ? renderIbs() : p === 'hm' ? renderHm() : p === 'dca' ? renderDca() : p === 'price' ? renderPrice() : p === 'sig' ? renderSig() : p === 'rsi' ? renderRsiW() : p === 'cmp' ? renderCmp() : p === 'memo' ? renderMemo() : p === 'bs' ? renderBs() : renderDash(); } catch (e) { console.error(e); return `<div class="sec neg">화면 오류: ${esc(e.message)}</div>`; } }
 function render() {
   if (TK === 'TQQQ') { try { if (localStorage.getItem('lab_open') === 'dca') { localStorage.removeItem('lab_open'); btSwapTo('dca'); ST.page = 'dca'; } } catch (e) { } }
-  if (TK === 'TQQQ' && (ST.page === 'bt0' || ST.page === 'bt11')) { btSwapTo('bt'); ST.page = 'bt'; } // v28.44: TQQQ는 백테스트1 하나
+  if (TK === 'TQQQ' && (ST.page === 'bt0' || ST.page === 'bt24' || ST.page === 'bt11')) { btSwapTo('bt'); ST.page = 'bt'; } // v28.44: TQQQ는 백테스트1 하나
   { const sw = $('#tksw'), vw = false; if (sw) sw.innerHTML = '<span class="swb"><span class="swl">종목판</span><div class="swg">' + ['SOXL', 'BEST', 'TQQQ', 'USD'].map(t => `<button class="${t === (ED || TK) && !vw ? 'on' : ''}" data-act="tk-switch" data-tk="${t}" title="${t === 'BEST' ? 'SOXL 설정별 추천 TOP3' : t + '판으로 전환 (같은 주소)'}">${t === 'BEST' ? 'SOXL추천' : t}</button>`).join('') + '</div></span><span class="swb"><span class="swl">별도 화면</span><div class="swg sw3">' + SIDE_ED.map(([t, n, , ti]) => `<button class="${ED === t ? 'on' : ''}" data-act="tk-switch" data-tk="${t}" title="${ti} (별도 화면)">${n}</button>`).join('') + '</div></span>'; }
   $('#nav').innerHTML = PAGES.map(([k, l]) => `<button class="${ST.page === k ? 'on' : ''}" data-act="nav" data-p="${k}">${l}</button>`).join('');
   $('#datadate').textContent = '데이터 ' + ymdFmt(lastYmd()).replace(/-/g, '.');
@@ -3893,7 +3909,7 @@ function render() {
 }
 let _deb = {}; function debounce(k, fn, ms) { clearTimeout(_deb[k]); _deb[k] = setTimeout(fn, ms || 250); }
 function refreshResults() { // 입력 중: 결과 영역만 다시 그림
-  if (ST.page === 'bt' || ST.page === 'bt2' || ST.page === 'bt0' || ST.page === 'bt11' || ST.page === 'bt4' || ST.page === 'bt5' || ST.page === 'bt6' || ST.page === 'bt7' || ST.page === 'bt8' || ST.page === 'bt9' || ST.page === 'bt10' || ST.page === 'bt12' || ST.page === 'bt13' || ST.page === 'bt14' || ST.page === 'bt15' || ST.page === 'bt16' || ST.page === 'bt17' || ST.page === 'bt18' || ST.page === 'bt19' || ST.page === 'bt20' || ST.page === 'bt21' || ST.page === 'bt22') { BT.R = null; debounce('bt', () => { const e = $('#bt-res'); if (e) e.innerHTML = btResults(); refreshSlotMeta(curSet().slots); }); }
+  if (ST.page === 'bt' || ST.page === 'bt2' || ST.page === 'bt0' || ST.page === 'bt24' || ST.page === 'bt11' || ST.page === 'bt4' || ST.page === 'bt5' || ST.page === 'bt6' || ST.page === 'bt7' || ST.page === 'bt8' || ST.page === 'bt9' || ST.page === 'bt10' || ST.page === 'bt12' || ST.page === 'bt13' || ST.page === 'bt14' || ST.page === 'bt15' || ST.page === 'bt16' || ST.page === 'bt17' || ST.page === 'bt18' || ST.page === 'bt19' || ST.page === 'bt20' || ST.page === 'bt21' || ST.page === 'bt22') { BT.R = null; debounce('bt', () => { const e = $('#bt-res'); if (e) e.innerHTML = btResults(); refreshSlotMeta(curSet().slots); }); }
   else if (ST.page === 'live') debounce('lv', () => { const e = $('#lv-res'); if (e) e.innerHTML = liveResHtml(curLive()); refreshSlotMeta(curLive().slots); });
 }
 function refreshSlotMeta(slots) { // 요약줄·비중합만 갱신
@@ -3932,6 +3948,14 @@ document.addEventListener('click', async e => {
     case 'set-copy': { const s = clone(set); s.id = uid('bt'); s.name = set.name + ' 복사'; s.slots.forEach(x => x.id = uid('s')); s.orig = clone(s.slots); ST.bt.sets.push(s); ST.bt.cur = s.id; BT.R = null; saveLocal(); render(); return; }
     case 'set-ren': { const nm = prompt('설정 이름', set.name); if (!nm) return; set.name = nm; saveLocal(); render(); return; }
     case 'set-del': if (ST.bt.sets.length <= 1) return toast('마지막 설정은 지울 수 없어요'); if (!confirm(`'${set.name}' 설정을 삭제할까요?`)) return; ST.bt.sets = ST.bt.sets.filter(s => s !== set); ST.bt.cur = ST.bt.sets[0].id; BT.R = null; saveLocal(); render(); return;
+    case 'b0x-open': B0X.open = B0X.open === b.dataset.m ? null : b.dataset.m; render(); return;
+    case 'b0x-clr': B0X.sel = {}; render(); return;
+    case 'b0x-set': { const v = ($('#b0x-set') || {}).value || ''; const i = v.indexOf('|'); if (i < 0) return; const src = (((btGroup(v.slice(0, i)) || {}).sets) || []).find(x => x.id === v.slice(i + 1)); if (!src) return; const set = curSet(); const cp = clone(src.slots || []).map(x => Object.assign(x, { id: uid('s'), open: false }));
+      if (b.dataset.m === 'rep') { if (set.slots.length && !confirm(`지금 슬롯 ${set.slots.length}개를 지우고 '${src.name}'으로 바꿀까요?`)) return; set.slots = cp; set.name = src.name; if (src.cap) set.cap = src.cap; if (src.sm) set.sm = src.sm; set.opts = src.opts ? clone(src.opts) : null; }
+      else { const hasC = !!cashOf(set.slots); set.slots = set.slots.concat(cp.filter(x => !(x.type === 'cash' && hasC))); }
+      B0X.open = null; saveLocal(); invalidate(); render(); toast(`'${src.name}' ${b.dataset.m === 'rep' ? '불러옴' : '슬롯 추가'}`); return; }
+    case 'b0x-pick': { const ids = Object.keys(B0X.sel).filter(k => B0X.sel[k]); if (!ids.length) return toast('체크한 파라미터가 없어요'); const set = curSet(); const ws = set.slots.reduce((x, z) => x + (+z.w || 0), 0); const each = +(Math.max(0, 100 - ws) / ids.length).toFixed(2);
+      ids.forEach(pid => { const p = presetById(pid); if (p) set.slots.push({ id: uid('s'), type: p.type, presetId: p.id, w: each, p: clone(p.p) }); }); B0X.sel = {}; B0X.open = null; saveLocal(); invalidate(); render(); toast(ids.length + '개 넣음'); return; }
     case 'slot-add': { const ty = b.dataset.type; const slots = slotsOf(b.dataset.kind); const ws = slots.reduce((x, s) => x + +s.w, 0);
       if (ty === 'cash') { if (cashOf(slots)) return toast('현금 슬롯은 하나만 둘 수 있어요'); const c = { id: uid('s'), type: 'cash', w: ws < 100 ? +(100 - ws).toFixed(2) : 0, p: {}, lock: false }; slots.push(c); }
       else { const pr = sitePresetGroups(ty)[0][1][0] || allPresets(ty)[0]; slots.push({ id: uid('s'), type: ty, presetId: pr.id, w: Math.max(0, Math.min(20, 100 - ws)), p: clone(pr.p), open: true }); } saveLocal(); invalidate(); render(); return; }
@@ -4180,7 +4204,7 @@ function mergeTq() { // v28.44: TQQQ 백테스트0·1·1-1 세트를 백테스�
   BT.R = null; saveLocal(); console.log('백테스트0·1·1-1 합침', out.length, '개 (겹침', drop, '개 삭제)'); }
 function seedLime5() { // v28.31: SOXL 백테스트0에 '라인5' 단독 세트 (만능 v2.1 라임5 시트, 1회)
   if (TK !== 'SOXL' || ST.seeded.includes('lime5b')) return; ST.seeded.push('lime5b'); const b = BUILTIN.find(x => x.id === 'b_lime5'); if (!b) return;
-  if (!ST.bt0) ST.bt0 = { cur: null, sets: [] }; const g = btGroup('bt0'); if (!g.sets) g.sets = []; if (g.sets.some(x => x.name === '라인5')) return; /* SOXL은 백테스트1 탭이 숨겨져 있어 백테스트0에 */
+  if (!ST.bt0) ST.bt0 = { cur: null, sets: [] }; if (!ST.bt24) ST.bt24 = { cur: null, sets: [] }; const g = btGroup('bt0'); if (!g.sets) g.sets = []; if (g.sets.some(x => x.name === '라인5')) return; /* SOXL은 백테스트1 탭이 숨겨져 있어 백테스트0에 */
   const set = { id: uid('bt'), name: '라인5', keep: true, cap: 100000, sm: 1, y0: 2011, y1: 2026, opts: null, slots: [{ id: uid('s'), type: b.type, presetId: b.id, w: 100, p: clone(b.p) }] };
   g.sets.unshift(set); g.cur = set.id; BT.R = null; saveLocal(); }
 function seedLime() { // v28.3: TQQQ 백테스트1에 '라임9T' 단독 세트 (1회)
@@ -4645,7 +4669,7 @@ function seedBt2() { // 백테스트2: 연중 금액하락 기준 세트 (1회)
   const tgt = btGroup('bt2');
   BT2_SETS.forEach(([nm, sl]) => { if (!tgt.sets.some(x => x.name === nm)) tgt.sets.push({ id: uid('bt'), name: nm, cap: 250000, sm: 1, y0: 2011, y1: 2026, opts: null, slots: sl.map(([p, w]) => mk(p, w)) }); });
   if (!tgt.cur && tgt.sets.length) tgt.cur = tgt.sets[0].id; saveLocal(); }
-function seedBt0() { if (!ST.bt0) ST.bt0 = { cur: null, sets: [] }; if ((ST.seeded || []).includes('bt0a')) return; ST.seeded.push('bt0a');
+function seedBt0() { if (!ST.bt0) ST.bt0 = { cur: null, sets: [] }; if (!ST.bt24) ST.bt24 = { cur: null, sets: [] }; if ((ST.seeded || []).includes('bt0a')) return; ST.seeded.push('bt0a');
   const g = btGroup('bt0'), main = btGroup('bt'); if (g.sets.length) return;
   (ST.live.tabs || []).filter(t => t.slots && t.slots.length).forEach(t => { const nm = t.from || t.name; if (g.sets.some(s => s.name === nm)) return; g.sets.push({ id: uid('bt'), name: nm, cap: +t.cap || 450000, sm: 1, y0: 2011, y1: 2026, opts: clone(t.opts || null), slots: clone(t.slots).map(s => { const x = Object.assign(s, { id: uid('s') }); delete x.open; return x; }) }); });
   if (!g.sets.length) { const s = main.sets.find(x => x.id === main.cur) || main.sets[0]; if (s) { const c = clone(s); c.id = uid('bt'); c.slots.forEach(x => x.id = uid('s')); g.sets.push(c); } }
