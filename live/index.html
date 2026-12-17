@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>트레이딩 랩 SOXL 실전현황 v28.93</title>
+<title>트레이딩 랩 SOXL 실전현황 v28.94</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>:root{--bg:#0A1428;--p1:#0E1A33;--p2:#13223F;--p3:#16264A;--ln:#24365C;--ln2:#1A2A4A;--bd:#2F4675;--tx:#E8EEF8;--t2:#B7C4DC;--t3:#9AABC9;--t4:#5E7299;--ac:#5AA9FF;--ac2:#7CC4FF;--acb:#1B3A70;--or:#F2A24A;--gr:#7FD69A;--rd:#FF8A7A;--rd2:#E0645A;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -130,7 +130,7 @@ input[type=date]{color-scheme:dark;cursor:pointer}.optbox .ckrow{display:flex;al
 .rshelp{width:100%;margin-top:2px}.rshelp summary{cursor:pointer;color:var(--ac2);font-size:11px;list-style:none;display:inline}.rshelp summary::-webkit-details-marker{display:none}.rshelp[open]{background:var(--p2);border:1px solid var(--ln);border-radius:6px;padding:4px 8px}
 </style></head>
 <body>
-<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#d9822b">SOXL 실전현황</span> <span class="ver">v28.93</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
+<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#d9822b">SOXL 실전현황</span> <span class="ver">v28.94</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
 <div class="hdr-r"><span id="datadate" class="mono"></span><span id="sync">☁</span><button class="btn sm" data-act="cloud" title="이 기기의 설정·프리셋·실전·최적화 기록을 클라우드에 올려요. 다른 기기는 새로고침하면 받아요">☁ 전체 저장</button></div></header>
 <main id="app"></main>
 <script type="text/plain" id="fast-src">// ===== 최적화용 경량 엔진 (Web Worker) — 사이트 엔진과 연도별 수익률·MDD 동일 =====
@@ -570,7 +570,8 @@ function regMonths() { // 월간 레짐: 키 'YYMM'(적용월) → {rg:'SF'|'Mid
 const REG_SHEET = { from: '1003', s: 'ASAAMMSMSMSMASSSAAAMMAMSSSASAMSASMSSASASASMSASSMSMASSASAASAAMASASAAMMSSAMSAMAMSASASSSSMAASASSASAAMMSMASAAMAASASAAMAMASSAAAMMMMSASASAAASASASMSAAAAAMAMMAMAASAASSASAASMSMASAMSAAMASSAASAAMSSMSAMSAAAMAAMMMA' }; // 시트(월간 레짐 공유) 확정 레짐 1003~2611 — 이 기간은 시트 값을 그대로 씀 (S안정·M승부·A위험)
 function regAt(yymm) { const a = REG_SHEET.from, y0 = +a.slice(0, 2), m0 = +a.slice(2, 4), y = +yymm.slice(0, 2), mo = +yymm.slice(2, 4); const i = (y - y0) * 12 + (mo - m0); if (i >= 0 && i < REG_SHEET.s.length) return { S: 'SF', M: 'Middle', A: 'AG' }[REG_SHEET.s[i]]; const x = regMonths()[yymm]; return x ? x.rg : 'Middle'; }
 function regModeRows(rows) { return rows.map(r => regAt(r[0].slice(0, 4))); }
-function _sxClose(){ const a = PRICES.filter(r => r[10] != null).map(r => [r[0], r[10]]); if (SX_EXTRA) a.push(SX_EXTRA); return a; }
+const SX_FIX = { '180518': 20.29, '261127': 134.07 }; // v28.94: 시트(구글) SOXX 종가와 다른 날 2일 → 시트 값
+function _sxClose(){ const a = PRICES.filter(r => r[10] != null).map(r => [r[0], SX_FIX[r[0]] != null ? SX_FIX[r[0]] : Math.round(r[10] * 100) / 100]); /* v28.94: 시트(구글)처럼 SOXX 종가 소수 2자리 */ if (SX_EXTRA) a.push(SX_EXTRA); return a; }
 function rsiModeRows(rows, floorRsi, ceilRsi, src){ const SRC = src || 'QQQ'; // src 'SOXX' = SOXX 주간 RSI
   // QQQ_CLOSE 주간(ISO주 마지막거래일) 종가의 Cutler(SMA14) RSI → 전주기준 히스테리시스 모드, SOXL 날짜 매핑 (엑셀 RSI_3모드와 동일)
   function wk(ymd){ const y=2000+parseInt(ymd.slice(0,2)),mo=parseInt(ymd.slice(2,4)),d=parseInt(ymd.slice(4,6)); const dt=new Date(Date.UTC(y,mo-1,d)); const day=(dt.getUTCDay()+6)%7; dt.setUTCDate(dt.getUTCDate()-day+3); const firstT=new Date(Date.UTC(dt.getUTCFullYear(),0,4)); const wn=1+Math.round(((dt-firstT)/86400000-3+((firstT.getUTCDay()+6)%7))/7); return dt.getUTCFullYear()*100+wn; }
@@ -599,7 +600,7 @@ function ctrPrice(ymd){ // 만능 시트 중심주가(QQQ): 100.31 × 1.0132^(�
   return 100.31*Math.pow(1.0132, 12*(2000+ +ymd.slice(0,2)-2016)+(+ymd.slice(2,4)-1)); }
 function sxMaModeRows(rows, maN, F, C){ // SOXX 이평 이격(일별 종가 N일 이평) → 주간 마지막 거래일 값, 전주 기준 판정 (QQQ 이평과 같은 방식, SOXX 한 구간)
   const ck='sxma'+maN+'_'+F+'_'+C+'_'+(SX_EXTRA?SX_EXTRA[0]:''); let c=_maCache[ck];
-  if(!c){ const q=_sxClose(), wl={}, order=[]; let s=0; for(let i=0;i<q.length;i++){ s+=q[i][1]; if(i>=maN) s-=q[i-maN][1]; if(i<maN-1) continue; const dv=(q[i][1]/(s/maN)-1)*100, k=_isoWeek(q[i][0]); if(!(k in wl)) order.push(k); wl[k]=dv; }
+  if(!c){ const q=_sxClose(), wl={}, order=[]; let s=0; for(let i=0;i<q.length;i++){ s+=q[i][1]; if(i>=maN) s-=q[i-maN][1]; if(i<maN-1) continue; const dv=(q[i][1]/(Math.round(s/maN*100)/100)-1)*100, k=_isoWeek(q[i][0]); if(!(k in wl)) order.push(k); wl[k]=dv; }
     const wm={}; order.forEach((k,idx)=>{ const pv= idx>0 ? wl[order[idx-1]] : wl[k]; wm[k]= pv<F ? 'SF' : pv<=C ? 'Middle' : 'AG'; }); c=_maCache[ck]={wm,order}; }
   return rows.map(r=>{ const k=_isoWeek(r[0]); if(k in c.wm) return c.wm[k]; let best='Middle'; for(const w of c.order){ if(w<=k) best=c.wm[w]; else break; } return best; }); }
 function sxCtrPrice(ymd){ return 10.40805233*Math.pow(1.018129, 12*(2000+ +ymd.slice(0,2)-2016)+(+ymd.slice(2,4)-1)); } // v28.93: SOXX 중심주가 = 만능 스위치 v2.3 시트와 동일 (31.224157÷3 분할 반영 × 1.018129^월)
@@ -643,7 +644,7 @@ function maDeviationByYmd(maN){
   _qSeg().forEach(qc=>{ const closes=qc.map(r=>r[1]);
     for(let i=maN-1;i<closes.length;i++){
       let s=0; for(let k=i-maN+1;k<=i;k++) s+=closes[k];
-      const ma=s/maN;
+      const ma=Math.round(s/maN*100)/100; // v28.94: 시트처럼 MA를 소수 2자리로
       dev[qc[i][0]] = ma>0 ? (closes[i]/ma-1)*100 : null;
     } });
   _maCache[key]=dev;
@@ -2224,7 +2225,7 @@ function fastOnMessage(msg) {
 }
 
 // ===== 앱 공통: 상태·저장·입력·유틸 =====
-const APP_VER = 'v28.93';
+const APP_VER = 'v28.94';
 const ED = 'LIVE'; // 'BEST' = SOXL추천판
 const LS_KEY = TK === 'SOXL' ? 'tlab_state_v1' : 'tlab_' + TK.toLowerCase() + '_state_v1';
 const SUPABASE_URL = 'https://geknetdxopjpyuhpmyyp.supabase.co';
