@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>(function(){try{var h=location.hash.toLowerCase();if(h==='#tqqq')localStorage.setItem('lab_tk','TQQQ');else if(h==='#usd')localStorage.setItem('lab_tk','USD');else if(h==='#best')localStorage.setItem('lab_tk','BEST');else if(h==='#soxl')localStorage.setItem('lab_tk','SOXL');var k=localStorage.getItem('lab_tk');if(k==='TQQQ')location.replace('tqqq/');else if(k==='USD')location.replace('usd/');else if(k==='BEST')location.replace('best/');else if(k==='LIVE')location.replace('live/');else if(k==='DCA')location.replace('dca/');else if(k==='SIG')location.replace('sig/');else if(k==='RSI')location.replace('rsi/');}catch(e){}})();</script>
-<title>트레이딩 랩 v28.81</title>
+<title>트레이딩 랩 v28.82</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>:root{--bg:#0A1428;--p1:#0E1A33;--p2:#13223F;--p3:#16264A;--ln:#24365C;--ln2:#1A2A4A;--bd:#2F4675;--tx:#E8EEF8;--t2:#B7C4DC;--t3:#9AABC9;--t4:#5E7299;--ac:#5AA9FF;--ac2:#7CC4FF;--acb:#1B3A70;--or:#F2A24A;--gr:#7FD69A;--rd:#FF8A7A;--rd2:#E0645A;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -130,7 +130,7 @@ input[type=date]{color-scheme:dark;cursor:pointer}.optbox .ckrow{display:flex;al
 .rshelp{width:100%;margin-top:2px}.rshelp summary{cursor:pointer;color:var(--ac2);font-size:11px;list-style:none;display:inline}.rshelp summary::-webkit-details-marker{display:none}.rshelp[open]{background:var(--p2);border:1px solid var(--ln);border-radius:6px;padding:4px 8px}
 </style></head>
 <body>
-<header><div class="brand"><i></i>트레이딩 랩 <span class="ver">v28.81</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
+<header><div class="brand"><i></i>트레이딩 랩 <span class="ver">v28.82</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
 <div class="hdr-r"><span id="datadate" class="mono"></span><span id="sync">☁</span><button class="btn sm" data-act="cloud" title="이 기기의 설정·프리셋·실전·최적화 기록을 클라우드에 올려요. 다른 기기는 새로고침하면 받아요">☁ 전체 저장</button></div></header>
 <main id="app"></main>
 <script type="text/plain" id="fast-src">// ===== 최적화용 경량 엔진 (Web Worker) — 사이트 엔진과 연도별 수익률·MDD 동일 =====
@@ -2219,7 +2219,7 @@ function fastOnMessage(msg) {
 }
 
 // ===== 앱 공통: 상태·저장·입력·유틸 =====
-const APP_VER = 'v28.81';
+const APP_VER = 'v28.82';
 const ED = ''; // 'BEST' = SOXL추천판
 const LS_KEY = TK === 'SOXL' ? 'tlab_state_v1' : 'tlab_' + TK.toLowerCase() + '_state_v1';
 const SUPABASE_URL = 'https://geknetdxopjpyuhpmyyp.supabase.co';
@@ -2657,7 +2657,7 @@ function renderBacktest() {
       <label class="f">종료연도<select class="in" data-set="y1">${yearOpts(set.y1, 2011, ly)}</select></label>
       <label class="f">수수료%${numInput({ v: ST.fee, step: 0.01, attrs: 'data-fee="1"' })}</label>
       <div class="small muted" style="grid-column:span 4;align-self:end">연도마다 처음부터 시작 (${set.sm}월 시작) · 실제 주가 2011~${ymdFmt(lastYmd())}</div></div>${optsBox(set.opts, 'set', true)}</div>
-    <div class="sec"><h3>매매법 (슬롯)</h3><div class="grid" style="gap:4px">${slotList(set.slots, 'bt')}</div></div>`;
+    <div class="sec"><h3 style="display:flex;align-items:center;gap:6px;cursor:pointer" onclick="ST.slotFold=!ST.slotFold;saveLocal();render()" title="눌러서 접기/펼치기">매매법 (슬롯) <span class="small muted">${set.slots.filter(s => !s.off).length}개</span><span style="margin-left:auto" class="btn sm">${ST.slotFold ? '▼ 펼치기' : '▲ 접기'}</span></h3>${ST.slotFold ? `<div class="small" style="display:flex;flex-wrap:wrap;gap:3px 10px;cursor:pointer" onclick="ST.slotFold=false;saveLocal();render()">${set.slots.filter(s => !s.off).map(s => `<span><b class="acc">${+(+s.w || 0).toFixed(2)}%</b> ${s.type === 'cash' ? '현금' : esc(slotName(s))}</span>`).join('') || '<span class="dim">슬롯 없음</span>'}</div>` : `<div class="grid" style="gap:4px">${slotList(set.slots, 'bt')}</div>`}</div>`; // v28.82: 슬롯 칸 접기
   return `<div class="grid g2w"><div class="grid" style="align-content:start">${left}</div><div class="grid" style="align-content:start" id="bt-res">${btResults()}</div></div>`;
 }
 function btResults() {
