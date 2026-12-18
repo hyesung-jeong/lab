@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>트레이딩 랩 SOXL 실전현황 v28.132</title>
+<title>트레이딩 랩 SOXL 실전현황 v28.133</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>:root{--bg:#0A1428;--p1:#0E1A33;--p2:#13223F;--p3:#16264A;--ln:#24365C;--ln2:#1A2A4A;--bd:#2F4675;--tx:#E8EEF8;--t2:#B7C4DC;--t3:#9AABC9;--t4:#5E7299;--ac:#5AA9FF;--ac2:#7CC4FF;--acb:#1B3A70;--or:#F2A24A;--gr:#7FD69A;--rd:#FF8A7A;--rd2:#E0645A;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -130,7 +130,7 @@ input[type=date]{color-scheme:dark;cursor:pointer}.optbox .ckrow{display:flex;al
 .rshelp{width:100%;margin-top:2px}.rshelp summary{cursor:pointer;color:var(--ac2);font-size:11px;list-style:none;display:inline}.rshelp summary::-webkit-details-marker{display:none}.rshelp[open]{background:var(--p2);border:1px solid var(--ln);border-radius:6px;padding:4px 8px}
 </style></head>
 <body>
-<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#d9822b">SOXL 실전현황</span> <span class="ver">v28.132</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
+<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#d9822b">SOXL 실전현황</span> <span class="ver">v28.133</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
 <div class="hdr-r"><span id="datadate" class="mono"></span><span id="sync">☁</span><button class="btn sm" data-act="cloud" title="이 기기의 설정·프리셋·실전·최적화 기록을 클라우드에 올려요. 다른 기기는 새로고침하면 받아요">☁ 전체 저장</button></div></header>
 <main id="app"></main>
 <script type="text/plain" id="fast-src">// ===== 최적화용 경량 엔진 (Web Worker) — 사이트 엔진과 연도별 수익률·MDD 동일 =====
@@ -2225,7 +2225,7 @@ function fastOnMessage(msg) {
 }
 
 // ===== 앱 공통: 상태·저장·입력·유틸 =====
-const APP_VER = 'v28.132';
+const APP_VER = 'v28.133';
 const ED = 'LIVE'; // 'BEST' = SOXL추천판
 const LS_KEY = TK === 'SOXL' ? 'tlab_state_v1' : 'tlab_' + TK.toLowerCase() + '_state_v1';
 const SUPABASE_URL = 'https://geknetdxopjpyuhpmyyp.supabase.co';
@@ -3174,7 +3174,7 @@ function cmpSrc() { return { s1: btGroup('bt').sets || [], s2: btGroup('bt2').se
 function cmpFee() { const c = cmpCfg(); return c.fee != null && isFinite(+c.fee) ? +c.fee : (+ST.fee || 0); } // v28.75: 비교 전용 수수료
 function cmpPages() { return (typeof PAGES !== 'undefined' ? PAGES : []).filter(([k]) => /^bt/.test(k)); } // v28.75: 지금 사이트에 보이는 백테스트 탭만
 function cmpItem(it) { const { s1, s2, s0, s11, s4, s5, s6, s7, s8, s9, s10, s12, s13, s14, s15 } = cmpSrc();
-  if (it.k === 'g') { const g = btGroup(it.pg), s = ((g && g.sets) || []).find(x => x.id === it.id), pg = cmpPages().find(([k]) => k === it.pg); return s ? { name: s.name, tag: pg ? pg[1].replace(/ \(.*\)$/, '') : it.pg, slots: s.slots, opts: s.opts } : null; }
+  if (it.k === 'g') { const g = btGroup(it.pg), s = ((g && g.sets) || []).find(x => x.id === it.id), pg = cmpPages().find(([k]) => k === it.pg); return s && pg ? { name: s.name, tag: pg ? pg[1].replace(/ \(.*\)$/, '') : it.pg, slots: s.slots, opts: s.opts } : null; }
   if (it.k === 's15') { const s = s15.find(x => x.id === it.id); return s ? { name: s.name, tag: '백테13', slots: s.slots, opts: s.opts } : null; }
   if (it.k === 's14') { const s = s14.find(x => x.id === it.id); return s ? { name: s.name, tag: '오파', slots: s.slots, opts: s.opts } : null; }
   if (it.k === 's13') { const s = s13.find(x => x.id === it.id); return s ? { name: s.name, tag: '백테12', slots: s.slots, opts: s.opts } : null; }
@@ -3191,11 +3191,12 @@ function cmpYears(R, sm) { const c = cmpCfg(); return setYears({ sm, y0: +c.y0, 
 function cmpMonKey() { const c = cmpCfg(); return JSON.stringify([c.items, c.cap, c.y0, c.y1, cmpFee(), DATA.length, c.items.map(it => { const r = cmpItem(it); return r ? [r.slots, r.opts] : null; })]); }
 
 function renderCmp() {
+  { const c0 = cmpCfg(), n0 = c0.items.length; c0.items = c0.items.filter(it => it.k === 'g' && cmpItem(it)); if (c0.items.length !== n0) saveLocal(); } /* v28.133: 사이트 탭 설정만 */
   const c = cmpCfg(), { s1, s2, s0, s11, s4, s5, s6, s7, s8, s9, s10, s12, s13, s14, s15 } = cmpSrc(), o = (v, t) => `<option value="${v}">${esc(t)}</option>`;
-  const pick = `<select id="cmp-pick" class="in" style="max-width:300px">${cmpPages().map(([k, lab]) => { const g = btGroup(k), ss = (g && g.sets) || []; return ss.length ? `<optgroup label="${esc(lab)}">${ss.map(s => o('g:' + k + '|' + s.id, s.name)).join('')}</optgroup>` : ''; }).join('')}${['three', 'dongpa', 'dual'].map(t => sitePresetGroups(t).map(([lab, ps]) => ps.length ? `<optgroup label="프리셋 · ${TYPES[t]} · ${esc(lab)}">${ps.map(p => o('p:' + p.id, p.name)).join('')}</optgroup>` : '').join('')).join('')}</select>`; // v28.75: 사이트에 보이는 탭 세트·프리셋만
+  const pick = `<select id="cmp-pick" class="in" style="max-width:300px">${cmpPages().map(([k, lab]) => { const g = btGroup(k), ss = (g && g.sets) || []; return ss.length ? `<optgroup label="${esc(lab)}">${ss.map(s => o('g:' + k + '|' + s.id, s.name)).join('')}</optgroup>` : ''; }).join('')}</select>`; // v28.133: 사이트에 보이는 탭의 설정(세트)만 — 연합은 하나로, 개별 프리셋 제외
   const curY = fiscalYear(lastYmd(), c.sm), yOpts = v => { let s = ''; for (let y = 2011; y <= Math.max(curY, 2026); y++) s += `<option ${y === +v ? 'selected' : ''}>${y}</option>`; return s; };
   const chips = c.items.map((it, i) => { const r = cmpItem(it); return `<span class="chip" style="border-color:${COLORS[i % COLORS.length]}"><b style="color:${COLORS[i % COLORS.length]}">●</b> ${r ? esc(r.name) : '<span class="neg">삭제됨</span>'} <span class="dim small">${r ? r.tag : ''}</span> <button class="btn sm" data-act="cmp-del" data-i="${i}" title="빼기">×</button></span>`; }).join(' ');
-  let h = `<div class="sec"><h3>비교 <span class="small muted">세트·프리셋을 같은 조건으로 연도별 독립 비교 · 2개 이상</span></h3>
+  let h = `<div class="sec"><h3>비교 <span class="small muted">사이트 탭의 매매법 설정(연합 세트는 하나로)을 같은 조건으로 연도별 독립 비교 · 2개 이상</span></h3>
     <div class="row small" style="flex-wrap:wrap;gap:6px;align-items:center">${pick}<button class="btn" data-act="cmp-add">+ 추가</button>${c.items.length ? '<button class="btn sm" data-act="cmp-clear">비우기</button>' : ''}
       <span class="sp"></span><label class="f">시작월<select class="in" data-cmp="sm">${[...Array(12)].map((_, i) => `<option value="${i + 1}" ${i + 1 === +c.sm ? 'selected' : ''}>${i + 1}월</option>`).join('')}</select></label>
       <label class="f">시작연도<select class="in" data-cmp="y0">${yOpts(c.y0)}</select></label><label class="f">종료연도<select class="in" data-cmp="y1">${yOpts(c.y1)}</select></label>
