@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>트레이딩 랩 반기 v28.136</title>
+<title>트레이딩 랩 반기 v28.137</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>:root{--bg:#0A1428;--p1:#0E1A33;--p2:#13223F;--p3:#16264A;--ln:#24365C;--ln2:#1A2A4A;--bd:#2F4675;--tx:#E8EEF8;--t2:#B7C4DC;--t3:#9AABC9;--t4:#5E7299;--ac:#5AA9FF;--ac2:#7CC4FF;--acb:#1B3A70;--or:#F2A24A;--gr:#7FD69A;--rd:#FF8A7A;--rd2:#E0645A;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -128,9 +128,10 @@ tr.clk:hover td{background:var(--p3)}tr.clk.on td{background:var(--acb)}
 header nav{flex-basis:100%;order:3;border-top:1px solid var(--ln);padding-top:3px}header .hdr-r{order:2}
 input[type=date]{color-scheme:dark;cursor:pointer}.optbox .ckrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:28px;padding:2px 6px;border:1px solid var(--ln);border-radius:6px;background:var(--p2)}.optbox label.ck{display:inline-flex!important;align-items:center;gap:4px;margin:0;font-size:12px;color:var(--tx);white-space:nowrap;cursor:pointer;padding:2px 6px;border-radius:5px;background:var(--p3)}.optbox label.ck input{margin:0;width:14px;height:14px}.optbox .tmode{font-size:11px;color:var(--t2);white-space:nowrap}.optbox .tmode b{color:var(--gr)}
 .rshelp{width:100%;margin-top:2px}.rshelp summary{cursor:pointer;color:var(--ac2);font-size:11px;list-style:none;display:inline}.rshelp summary::-webkit-details-marker{display:none}.rshelp[open]{background:var(--p2);border:1px solid var(--ln);border-radius:6px;padding:4px 8px}
+.cpy{cursor:pointer;font-size:10px;opacity:.65;padding:0 1px}.cpy:hover{opacity:1}
 </style></head>
 <body>
-<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#2b8a7a">반기</span> <span class="ver">v28.136</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
+<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#2b8a7a">반기</span> <span class="ver">v28.137</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
 <div class="hdr-r"><span id="datadate" class="mono"></span><span id="sync">☁</span><button class="btn sm" data-act="cloud" title="이 기기의 설정·프리셋·실전·최적화 기록을 클라우드에 올려요. 다른 기기는 새로고침하면 받아요">☁ 전체 저장</button></div></header>
 <main id="app"></main>
 <script type="text/plain" id="fast-src">// ===== 최적화용 경량 엔진 (Web Worker) — 사이트 엔진과 연도별 수익률·MDD 동일 =====
@@ -2225,7 +2226,7 @@ function fastOnMessage(msg) {
 }
 
 // ===== 앱 공통: 상태·저장·입력·유틸 =====
-const APP_VER = 'v28.136';
+const APP_VER = 'v28.137';
 const ED = 'HALF'; // 'BEST' = SOXL추천판, 'HALF' = 반기 화면
 const LS_KEY = TK === 'SOXL' ? 'tlab_state_v1' : 'tlab_' + TK.toLowerCase() + '_state_v1';
 const SUPABASE_URL = 'https://geknetdxopjpyuhpmyyp.supabase.co';
@@ -2391,6 +2392,16 @@ function barChart(o) { // o:{items:[{label,v,color,op}],h}
 function curSet() { if (!ST.bt.sets) ST.bt.sets = []; if (!ST.bt.sets.length) { const s = { id: uid('bt'), name: '설정 1', cap: 100000, sm: 1, y0: 2011, y1: 2026, opts: null, slots: [] }; ST.bt.sets.push(s); ST.bt.cur = s.id; } // v28.3: 세트가 모두 지워진 탭에서 화면 오류 나던 문제
   return ST.bt.sets.find(s => s.id === ST.bt.cur) || ST.bt.sets[0]; }
 function copyText(t) { const ok = () => true; try { if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(t); return true; } } catch (e) { } const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(ta); ta.select(); let r = false; try { r = document.execCommand('copy'); } catch (e) { } ta.remove(); return r; }
+function colCopy(sid, m, f) { // v28.137: 티어표 한 열(매수·매도·보유·비중)만 세로로 복사 — 엑셀·시트에 그대로 붙여넣기
+  const fs0 = findSlot(sid), s = fs0 && fs0.slot; if (!s || !s.p || !s.p[m]) return toast('슬롯을 찾지 못했어요'); const o = s.p[m], n = +o.n || o.buy.length, cols = f === 'all' ? ['buy', 'sell', 'hold', 'weight'] : [f], L = [];
+  for (let i = 0; i < n; i++) L.push(cols.map(k => { const A = o[k], v = i < A.length ? A[i] : A[A.length - 1]; return k === 'hold' ? String(+v) : String(+(+v).toFixed(6)) + '%'; }).join('\t'));
+  copyText(L.join('\n')); toast(`${MODE_KO[m] || m} ${{ buy: '매수%', sell: '매도%', hold: '보유일', weight: '비중%', all: '표 전체(매수·매도·보유·비중)' }[f]} ${n}티어 복사 — 엑셀·시트 칸에 붙여넣기`); }
+document.addEventListener('paste', e => { // v28.137: 엑셀·시트에서 복사한 여러 줄(·여러 열)을 티어표 칸에 붙여넣으면 아래로 채움
+  const el = e.target; if (!el || !el.dataset || !el.dataset.sp || !el.dataset.k) return; const mt = /^(SF|Middle|AG)\.(buy|sell|hold|weight)\.(\d+)$/.exec(el.dataset.k); if (!mt) return;
+  const txt = ((e.clipboardData || window.clipboardData).getData('text') || '').replace(/\r/g, '').replace(/\n+$/, ''); if (!/[\n\t]/.test(txt)) return; e.preventDefault();
+  const f0 = findSlot(el.dataset.sp); if (!f0) return; const o = f0.slot.p[mt[1]], cols = ['buy', 'sell', 'hold', 'weight'], c0 = cols.indexOf(mt[2]), r0 = +mt[3], n = +o.n; let cnt = 0, cut = 0;
+  txt.split('\n').forEach((line, r) => { const i = r0 + r; if (i >= n) { cut++; return; } line.split('\t').forEach((cell, c) => { const k = cols[c0 + c]; if (!k) return; const v = parseFloat(String(cell).replace(/[%,\s]/g, '')); if (!isFinite(v)) return; o[k][i] = k === 'hold' ? Math.max(1, Math.round(v)) : v; cnt++; }); });
+  f0.slot.modified = true; saveLocal(); invalidate(); rerenderSlot(el.dataset.sp); refreshResults(); toast(`${cnt}칸 붙여넣음` + (cut ? ` · 분할 수보다 많은 ${cut}줄은 버림` : '')); });
 function sheetCopy(sid, what) { // v28.92: 파라미터를 만능 시트 형식(소수, 세로)으로 복사
   const fs0 = findSlot(sid), s = fs0 && fs0.slot; if (!s || !s.p) return toast('슬롯을 찾지 못했어요'); const p = s.p, KO = { SF: '바닥', Middle: '중간', AG: '천장' }, q = v => String(+(+v).toFixed(6)), d = v => q((+v || 0) / 100);
   const blk = m => { const o = p[m]; if (!o) return []; const n = o.n || o.buy.length; const at = (a, i) => { const L = o[a]; if (!Array.isArray(L)) return L; return i < L.length ? L[i] : L[L.length - 1]; }; const r = []; for (let i = 0; i < n; i++) r.push([d(at('weight', i)), d(at('buy', i)), d(at('sell', i)), q(at('hold', i))].join('\t')); return r; };
@@ -2535,7 +2546,7 @@ function paramPanel(slot) {
   h += '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:5px">';
   for (const m of ['SF', 'Middle', 'AG']) { const t = p[m]; const n = +t.n; const ws = t.weight.slice(0, n).reduce((a, b) => a + +b, 0);
     h += `<div style="min-width:0"><div class="row" style="gap:4px"><span class="chip m-${m}">${p.modeMethod === 'reg' ? { SF: '안정', Middle: '승부', AG: '위험' }[m] : MODE_KO[m]}</span><span class="small muted">분할</span>${numInput({ v: n, step: 1, w: '54px', attrs: `data-sp="${sid}" data-k="${m}.n" data-struct="1"` })}<span class="small ${Math.abs(ws - 100) > 0.01 ? 'orc' : 'dim'}">비중합 ${+ws.toFixed(2)}%</span></div>
-      <table class="t tt"><tr><th class="l">T</th><th>매수%</th><th>매도%</th><th>보유일</th><th>비중%</th></tr>`;
+      <table class="t tt"><tr><th class="l"><span class="cpy" onclick="colCopy('${sid}','${m}','all')" title="표 전체(매수·매도·보유·비중)를 엑셀 형식으로 복사">T📋</span></th>${[['buy', '매수%'], ['sell', '매도%'], ['hold', '보유일'], ['weight', '비중%']].map(([k, l]) => `<th>${l} <span class="cpy" onclick="colCopy('${sid}','${m}','${k}')" title="${l} 1~${n}티어를 세로로 복사 (엑셀·시트 칸에 붙여넣기) · 반대로 엑셀에서 여러 줄 복사해 이 열 칸에 붙여넣으면 아래로 채워짐">📋</span></th>`).join('')}</tr>`;
     for (let i = 0; i < n; i++) h += `<tr><td class="l dim">${i + 1}</td>${['buy', 'sell', 'hold', 'weight'].map(f => `<td>${numInput({ v: t[f][i] ?? t[f][t[f].length - 1], step: f === 'hold' ? 1 : 0.1, neg: f === 'buy' || f === 'sell', attrs: `data-sp="${sid}" data-k="${m}.${f}.${i}"` })}</td>`).join('')}</tr>`;
     h += '</table></div>'; }
   return h + '</div></div>';
