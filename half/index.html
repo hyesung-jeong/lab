@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>트레이딩 랩 반기 v28.168</title>
+<title>트레이딩 랩 반기 v28.169</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>:root{--bg:#0A1428;--p1:#0E1A33;--p2:#13223F;--p3:#16264A;--ln:#24365C;--ln2:#1A2A4A;--bd:#2F4675;--tx:#E8EEF8;--t2:#B7C4DC;--t3:#9AABC9;--t4:#5E7299;--ac:#5AA9FF;--ac2:#7CC4FF;--acb:#1B3A70;--or:#F2A24A;--gr:#7FD69A;--rd:#FF8A7A;--rd2:#E0645A;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -131,7 +131,7 @@ input[type=date]{color-scheme:dark;cursor:pointer}.optbox .ckrow{display:flex;al
 .cpy{cursor:pointer;font-size:10px;opacity:.65;padding:0 1px}.cpy:hover{opacity:1}
 </style></head>
 <body>
-<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#2b8a7a">반기</span> <span class="ver">v28.168</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
+<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#2b8a7a">반기</span> <span class="ver">v28.169</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
 <div class="hdr-r"><span id="datadate" class="mono"></span><span id="sync">☁</span><button class="btn sm" data-act="cloud" title="이 기기의 설정·프리셋·실전·최적화 기록을 클라우드에 올려요. 다른 기기는 새로고침하면 받아요">☁ 전체 저장</button></div></header>
 <main id="app"></main>
 <script type="text/plain" id="fast-src">// ===== 최적화용 경량 엔진 (Web Worker) — 사이트 엔진과 연도별 수익률·MDD 동일 =====
@@ -2025,7 +2025,7 @@ function presetSummary(type, p) {
   if (type === 'dual') return '공격 ' + p.nAtk + '·a' + p.holdA + '·' + p.atkBuy + '·a' + p.sellA + ' / 방어 ' + p.nDef + '·' + p.defHold + '일·' + p.defBuy1 + '·' + p.defBuy2 + '·' + p.defSell + (p.defW ? ' · ' + p.defW : '');
   const f = m => { const t = p[m]; return t.n + '티'; };
   if (p.modeMethod === 'reg') return '레짐(SOXX 변동성) · 복리' + p.comp + '/손실' + p.loss + (+p.cyc > 1 ? ' · 갱신' + p.cyc + '일' : '') + ' · ' + f('SF') + '/' + f('Middle') + '/' + f('AG');
-  return (p.modeMethod === 'ctr' ? '중심주가 ' : p.modeMethod === 'ma' ? '이격 ' : p.modeMethod === 'mom' ? '모멘텀' + (p.maN || 80) + ' ' : p.modeMethod === 'srsi' ? 'SOXX RSI ' : p.modeMethod === 'sma' ? 'SOXX 이격 ' : p.modeMethod === 'sctr' ? 'SOXX 중심주가 ' : 'RSI ') + p.rsiMin + '/' + p.rsiMax + ' · 복리' + p.comp + '/손실' + p.loss + (+p.cyc > 1 ? ' · 갱신' + p.cyc + '일' : '') + ' · ' + f('SF') + '/' + f('Middle') + '/' + f('AG');
+  return (p.modeMethod === 'ctr' ? 'QQQ 중심주가 ' : p.modeMethod === 'ma' ? 'QQQ 이격 ' : p.modeMethod === 'mom' ? '모멘텀' + (p.maN || 80) + ' ' : p.modeMethod === 'srsi' ? 'SOXX RSI ' : p.modeMethod === 'sma' ? 'SOXX 이격 ' : p.modeMethod === 'sctr' ? 'SOXX 중심주가 ' : 'QQQ RSI ') + p.rsiMin + '/' + p.rsiMax + ' · 복리' + p.comp + '/손실' + p.loss + (+p.cyc > 1 ? ' · 갱신' + p.cyc + '일' : '') + ' · ' + f('SF') + '/' + f('Middle') + '/' + f('AG');
 }
 
 // ===== 워커용 데이터 준비 =====
@@ -2228,7 +2228,7 @@ function fastOnMessage(msg) {
 }
 
 // ===== 앱 공통: 상태·저장·입력·유틸 =====
-const APP_VER = 'v28.168';
+const APP_VER = 'v28.169';
 const ED = 'HALF'; // 'BEST' = SOXL추천판, 'HALF' = 반기 화면
 const LS_KEY = TK === 'SOXL' ? 'tlab_state_v1' : 'tlab_' + TK.toLowerCase() + '_state_v1';
 const SUPABASE_URL = 'https://geknetdxopjpyuhpmyyp.supabase.co';
@@ -2407,7 +2407,7 @@ document.addEventListener('paste', e => { // v28.137: 엑셀·시트에서 복�
 function sheetCopy(sid, what) { // v28.92: 파라미터를 만능 시트 형식(소수, 세로)으로 복사
   const fs0 = findSlot(sid), s = fs0 && fs0.slot; if (!s || !s.p) return toast('슬롯을 찾지 못했어요'); const p = s.p, KO = { SF: '바닥', Middle: '중간', AG: '천장' }, q = v => String(+(+v).toFixed(6)), d = v => q((+v || 0) / 100);
   const blk = m => { const o = p[m]; if (!o) return []; const n = o.n || o.buy.length; const at = (a, i) => { const L = o[a]; if (!Array.isArray(L)) return L; return i < L.length ? L[i] : L[L.length - 1]; }; const r = []; for (let i = 0; i < n; i++) r.push([d(at('weight', i)), d(at('buy', i)), d(at('sell', i)), q(at('hold', i))].join('\t')); return r; };
-  const mm = p.modeMethod || 'rsi', thr = v => (mm === 'rsi' || mm === 'srsi') ? q(v) : d(v), mName = { rsi: 'RSI (QQQ 주봉)', srsi: 'RSI (SOXX 주봉)', ma: '이평선 이격', ctr: '중심주가' }[mm] || mm;
+  const mm = p.modeMethod || 'rsi', thr = v => (mm === 'rsi' || mm === 'srsi') ? q(v) : d(v), mName = { rsi: 'RSI (QQQ 주봉)', srsi: 'RSI (SOXX 주봉)', ma: '이평선 이격 (QQQ)', ctr: '중심주가 (QQQ)', sma: '이평선 이격 (SOXX)', sctr: '중심주가 (SOXX)' }[mm] || mm;
   let txt = '', msg = '';
   if (KO[what]) { const L = blk(what); txt = L.join('\n'); msg = `${KO[what]} 구간 ${L.length}티어 복사 — 시트 ${KO[what]} 구간 '시드 비중' 첫 칸(바닥 H23 · 중간 H38 · 천장 H53)에 붙여넣기 · 시드분할수 ${L.length}`; }
   else if (what === 'set') { txt = [d(p.comp), d(p.loss), q(p.cyc || 1)].join('\n'); msg = '이익 복리율·손실 복리율·투자금 갱신 주기 복사 — 시트 H10에 붙여넣기'; }
@@ -2540,7 +2540,7 @@ function paramPanel(slot) {
     return h + '</div></div>';
   }
   const ma = p.modeMethod === 'ma' || p.modeMethod === 'sma', mo = p.modeMethod === 'mom', ct = p.modeMethod === 'ctr' || p.modeMethod === 'sctr', pc = ma || mo || ct;
-  h += `<div class="pg">${TK === 'SOXL' ? `<label class="f" title="이 슬롯이 사고파는 종목 (모드 판정 지수는 오른쪽에서 따로 선택)">매매 종목<select class="in" data-sp="${sid}" data-k="tkx" data-txt="1" data-struct="1"><option value="" ${p.tkx !== 'TQQQ' ? 'selected' : ''}>SOXL</option><option value="TQQQ" ${p.tkx === 'TQQQ' ? 'selected' : ''}>TQQQ</option></select></label>` : ''}<label class="f">모드 판정<select class="in" data-sp="${sid}" data-k="modeMethod" data-txt="1"><option value="rsi" ${!pc && p.modeMethod !== 'srsi' ? 'selected' : ''}>RSI (QQQ 주간)</option><option value="srsi" ${p.modeMethod === 'srsi' ? 'selected' : ''}>RSI (SOXX 주간)</option><option value="ma" ${p.modeMethod === 'ma' ? 'selected' : ''}>이평선 이격</option><option value="ctr" ${p.modeMethod === 'ctr' ? 'selected' : ''}>중심주가 이격</option><option value="sma" ${p.modeMethod === 'sma' ? 'selected' : ''}>이평선 이격 (SOXX)</option><option value="sctr" ${p.modeMethod === 'sctr' ? 'selected' : ''}>중심주가 이격 (SOXX)</option><option value="mom" ${mo ? 'selected' : ''}>모멘텀 (QQQ N일 전 대비)</option><option value="reg" ${p.modeMethod === 'reg' ? 'selected' : ''}>레짐 (SOXX 변동성 월간)</option></select></label>
+  h += `<div class="pg">${TK === 'SOXL' ? `<label class="f" title="이 슬롯이 사고파는 종목 (모드 판정 지수는 오른쪽에서 따로 선택)">매매 종목<select class="in" data-sp="${sid}" data-k="tkx" data-txt="1" data-struct="1"><option value="" ${p.tkx !== 'TQQQ' ? 'selected' : ''}>SOXL</option><option value="TQQQ" ${p.tkx === 'TQQQ' ? 'selected' : ''}>TQQQ</option></select></label>` : ''}<label class="f">모드 판정<select class="in" data-sp="${sid}" data-k="modeMethod" data-txt="1"><option value="rsi" ${!pc && p.modeMethod !== 'srsi' ? 'selected' : ''}>RSI (QQQ 주간)</option><option value="srsi" ${p.modeMethod === 'srsi' ? 'selected' : ''}>RSI (SOXX 주간)</option><option value="ma" ${p.modeMethod === 'ma' ? 'selected' : ''}>이평선 이격 (QQQ)</option><option value="ctr" ${p.modeMethod === 'ctr' ? 'selected' : ''}>중심주가 이격 (QQQ)</option><option value="sma" ${p.modeMethod === 'sma' ? 'selected' : ''}>이평선 이격 (SOXX)</option><option value="sctr" ${p.modeMethod === 'sctr' ? 'selected' : ''}>중심주가 이격 (SOXX)</option><option value="mom" ${mo ? 'selected' : ''}>모멘텀 (QQQ N일 전 대비)</option><option value="reg" ${p.modeMethod === 'reg' ? 'selected' : ''}>레짐 (SOXX 변동성 월간)</option></select></label>
     ${pc && !ct ? `<label class="f">${mo ? '모멘텀 일수' : '이평 일수'}${numInput({ v: p.maN, step: 1, attrs: `data-sp="${sid}" data-k="maN"` })}</label>` : ''}
     <label class="f">${mo ? '바닥 미만%' : ma || ct ? '바닥 이격%' : 'RSI 바닥'}${numInput({ v: p.rsiMin, step: pc ? 0.25 : 1, neg: pc, attrs: `data-sp="${sid}" data-k="rsiMin"` })}</label>
     <label class="f">${mo ? '천장 초과%' : ma || ct ? '천장 이격%' : 'RSI 천장'}${numInput({ v: p.rsiMax, step: pc ? 0.25 : 1, neg: pc, attrs: `data-sp="${sid}" data-k="rsiMax"` })}</label>
@@ -3907,7 +3907,7 @@ function renderOpt() {
   const est = n => dur(n * OSPEED[k] / Math.max(1, s.workers));
   const rs = window._resume && (!RUN || RUN.done) ? `<div class="sec" style="border-color:var(--or)"><div class="row"><span class="orc">지난 최적화(${esc(TYPES[window._resume.k.startsWith('three') ? 'three' : window._resume.k])})가 중간에 끊겼어요 · ${new Date(window._resume.at).toLocaleString('ko-KR')}</span><span class="sp" style="margin-left:auto"></span><button class="btn pri sm" data-act="o-resume">이어서 하기</button><button class="btn sm" data-act="o-resume-x">무시</button></div><div class="small muted">30초마다 저장된 계산을 다시 쓰고, 같은 순서로 이어서 진행해요</div></div>` : '';
   let h = rs + `<div class="grid g2"><div class="grid" style="align-content:start"><div class="sec"><div class="row" style="gap:4px"><button class="btn ${on(ST.opt.strat, 'dongpa')} flex1" data-act="o-strat" data-v="dongpa">동파</button><button class="btn ${on(ST.opt.strat, 'dual')} flex1" data-act="o-strat" data-v="dual">듀얼</button><button class="btn ${on(ST.opt.strat, 'three')} flex1" data-act="o-strat" data-v="three">3모드</button></div>
-    ${isT ? `<div class="row" style="gap:4px;margin-top:4px"><button class="btn ${on(ST.opt.judge, 'rsi')} flex1" data-act="o-judge" data-v="rsi">RSI (QQQ 주간)</button><button class="btn ${on(ST.opt.judge, 'ma')} flex1" data-act="o-judge" data-v="ma">이평선 이격</button></div>` : ''}
+    ${isT ? `<div class="row" style="gap:4px;margin-top:4px"><button class="btn ${on(ST.opt.judge, 'rsi')} flex1" data-act="o-judge" data-v="rsi">RSI (QQQ 주간)</button><button class="btn ${on(ST.opt.judge, 'ma')} flex1" data-act="o-judge" data-v="ma">이평선 이격 (QQQ)</button></div>` : ''}
     <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:5px">
     <label class="f" style="grid-column:span 2">시작 프리셋 (고정값 출처)<select class="in" data-oset="preset">${allPresets(isT ? 'three' : k).filter(p => !isT || (k === 'threema') === (p.p.modeMethod === 'ma')).map(p => `<option value="${p.id}" ${p.id === c.preset ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
     <label class="f" style="grid-column:span 2">탐색 목표<select class="in" data-oset="obj">${[['cagr', 'CAGR 최대 (MDD 제약)'], ['calmar', 'Calmar 최대'], ['worst', '최악 연도 수익 최대'], ['mdd', 'MDD 최소 (CAGR 하한)'], ['multi', '여러 목표 차례로 (아래 체크한 것)']].map(([v, l]) => `<option value="${v}" ${s.obj === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
