@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>try{localStorage.setItem('lab_tk','USD')}catch(e){}</script>
-<title>트레이딩 랩 USD v28.167</title>
+<title>트레이딩 랩 USD v28.168</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>:root{--bg:#0A1428;--p1:#0E1A33;--p2:#13223F;--p3:#16264A;--ln:#24365C;--ln2:#1A2A4A;--bd:#2F4675;--tx:#E8EEF8;--t2:#B7C4DC;--t3:#9AABC9;--t4:#5E7299;--ac:#5AA9FF;--ac2:#7CC4FF;--acb:#1B3A70;--or:#F2A24A;--gr:#7FD69A;--rd:#FF8A7A;--rd2:#E0645A;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -131,7 +131,7 @@ input[type=date]{color-scheme:dark;cursor:pointer}.optbox .ckrow{display:flex;al
 .cpy{cursor:pointer;font-size:10px;opacity:.65;padding:0 1px}.cpy:hover{opacity:1}
 </style></head>
 <body>
-<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#8a4fd1">USD</span> <span class="ver">v28.167</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
+<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#8a4fd1">USD</span> <span class="ver">v28.168</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
 <div class="hdr-r"><span id="datadate" class="mono"></span><span id="sync">☁</span><button class="btn sm" data-act="cloud" title="이 기기의 설정·프리셋·실전·최적화 기록을 클라우드에 올려요. 다른 기기는 새로고침하면 받아요">☁ 전체 저장</button></div></header>
 <main id="app"></main>
 <script type="text/plain" id="fast-src">// ===== 최적화용 경량 엔진 (Web Worker) — 사이트 엔진과 연도별 수익률·MDD 동일 =====
@@ -2213,7 +2213,7 @@ function fastOnMessage(msg) {
 }
 
 // ===== 앱 공통: 상태·저장·입력·유틸 =====
-const APP_VER = 'v28.167';
+const APP_VER = 'v28.168';
 const ED = ''; // 'BEST' = SOXL추천판
 const LS_KEY = TK === 'SOXL' ? 'tlab_state_v1' : 'tlab_' + TK.toLowerCase() + '_state_v1';
 const SUPABASE_URL = 'https://geknetdxopjpyuhpmyyp.supabase.co';
@@ -2719,8 +2719,8 @@ function btYearDetail() {
   let wi = 0, wv = 0; dd.forEach(p => { if (p[1] < wv) { wv = p[1]; wi = p[0]; } }); let ci = 0, cv = 101; cash.forEach(p => { if (p[1] < cv) { cv = p[1]; ci = p[0]; } });
   let h = `<div class="sec"><h3>${yTitle(y)} 일별 <span class="small muted">━ 전략 자산 · ┅ ${TK} 주가 (연초 대비)</span></h3>
     ${lineChart({ h: 130, series: [{ pts: px, color: '#5E7299', dash: '4 3', wd: 1 }, { pts: asset, color: '#5AA9FF' }], xlab: xl, ylab: v => pc0(v) })}
-    <div class="grid" style="grid-template-columns:1fr 1fr;gap:6px"><div><div class="small muted">낙폭 (최저 ${pct(wv)})</div>${lineChart({ w: CW(0.5) - 12, h: 80, series: [{ pts: dd, color: '#E0645A', fill: 'rgba(224,100,90,.18)' }], ymax: 0, xlab: xl, ylab: v => pc0(v), marks: [{ x: wi, y: wv, color: '#FF8A7A', t: pct(wv), dy: 10 }] })}</div>
-    <div><div class="small muted">현금 비중 (최소 ${cv.toFixed(0)}%)</div>${lineChart({ w: CW(0.5) - 12, h: 80, series: [{ pts: cash, color: '#7CC4FF', fill: 'rgba(90,169,255,.15)' }], ymin: 0, ymax: 100, xlab: xl, ylab: v => v.toFixed(0) + '%', marks: [{ x: ci, y: cv, color: '#7CC4FF', t: cv.toFixed(0) + '%', dy: 12 }] })}</div></div></div>`;
+    <div class="small muted">낙폭 (최저 ${pct(wv)})</div>${lineChart({ h: 70, series: [{ pts: dd, color: '#E0645A', fill: 'rgba(224,100,90,.18)' }], ymax: 0, xlab: xl, ylab: v => pc0(v), marks: [{ x: wi, y: wv, color: '#FF8A7A', t: pct(wv), dy: 10 }] })}
+    <div class="small muted">현금 비중 (최소 ${cv.toFixed(0)}%)</div>${lineChart({ h: 60, series: [{ pts: cash, color: '#7CC4FF', fill: 'rgba(90,169,255,.15)' }], ymin: 0, ymax: 100, xlab: xl, ylab: v => v.toFixed(0) + '%', marks: [{ x: ci, y: cv, color: '#7CC4FF', t: cv.toFixed(0) + '%', dy: 12 }] })}</div>`;
   return h + weekModeTable(y, set, R);
 }
 // 연도 클릭 팝업: 큰 그래프 + 매매법별 결과 + 일별 표
@@ -2737,9 +2737,9 @@ function btYearModal(y) {
   const html = `<div class="mbox" style="width:${W + 26}px"><div class="row" style="margin-bottom:6px"><h3 style="margin:0">${yTitle(y)} 상세 <span class="small muted">${esc(set.name)} · 자본 ${money(cap)} · ${ymdFmt(ds[0].ymd)} ~ ${ymdFmt(ds[ds.length - 1].ymd)}</span></h3><span class="sp" style="flex:1"></span><button class="btn sm" data-act="ym-close">닫기 ✕</button></div>
     <div class="kpis k8" style="margin-bottom:6px">${kp('연말 자산', money(cap * ds[ds.length - 1].v))}${kp('수익률', pct(Yr.ret), cls(Yr.ret))}${kp('MDD', pct(Yr.mdd), 'neg')}${kp('최고 수익률', pct(Yr.maxRet) + ' <span class="small dim">' + ymdFmt(Yr.hiY, true) + '</span>', 'pos')}${kp('최저 수익률', pct(Yr.minRet) + ' <span class="small dim">' + ymdFmt(Yr.loY, true) + '</span>', cls(Yr.minRet))}${kp('최소 현금', (Yr.minCash * 100).toFixed(0) + '%')}${kp(TK, pct((DATA[dateIdxMap[ds[ds.length - 1].ymd]][1] / p0 - 1) * 100), cls(DATA[dateIdxMap[ds[ds.length - 1].ymd]][1] - p0))}${kp('거래일', ds.length + '일')}</div>
     <div class="small muted">연초 대비 수익률 <span style="color:#5AA9FF">━ 전략</span> · <span style="color:#8a9bc0">┅ ${TK} 주가</span></div>
-    ${lineChart({ w: W, h: 230, series: [{ pts: px, color: '#5E7299', dash: '4 3', wd: 1 }, { pts: asset, color: '#5AA9FF', fill: 'rgba(90,169,255,.08)', base: 0 }], xlab: xl, ylab: v => pc0(v), zero: true, marks: [{ x: hi, y: hv, color: '#86E0A4', t: pct(hv), dy: -6 }, { x: lo, y: lv, color: '#FF8A7A', t: pct(lv), dy: 12 }] })}
-    <div class="grid" style="grid-template-columns:${two ? '1fr 1fr' : '1fr'};gap:8px"><div><div class="small muted">낙폭 (최저 ${pct(wv)})</div>${lineChart({ w: hw, h: 120, series: [{ pts: dd, color: '#E0645A', fill: 'rgba(224,100,90,.18)' }], ymax: 0, xlab: xl, ylab: v => pc0(v), marks: [{ x: wi, y: wv, color: '#FF8A7A', t: pct(wv), dy: 10 }] })}</div>
-    <div><div class="small muted">현금 비중 (최소 ${(Yr.minCash * 100).toFixed(0)}%)</div>${lineChart({ w: hw, h: 120, series: [{ pts: cash, color: '#7CC4FF', fill: 'rgba(90,169,255,.15)' }], ymin: 0, ymax: 100, xlab: xl, ylab: v => v.toFixed(0) + '%' })}</div></div>
+    ${lineChart({ w: W, h: 190, series: [{ pts: px, color: '#5E7299', dash: '4 3', wd: 1 }, { pts: asset, color: '#5AA9FF', fill: 'rgba(90,169,255,.08)', base: 0 }], xlab: xl, ylab: v => pc0(v), zero: true, marks: [{ x: hi, y: hv, color: '#86E0A4', t: pct(hv), dy: -6 }, { x: lo, y: lv, color: '#FF8A7A', t: pct(lv), dy: 12 }] })}
+    <div class="small muted">낙폭 (최저 ${pct(wv)})</div>${lineChart({ w: W, h: 95, series: [{ pts: dd, color: '#E0645A', fill: 'rgba(224,100,90,.18)' }], ymax: 0, xlab: xl, ylab: v => pc0(v), marks: [{ x: wi, y: wv, color: '#FF8A7A', t: pct(wv), dy: 10 }] })}
+    <div class="small muted">현금 비중 (최소 ${(Yr.minCash * 100).toFixed(0)}%)</div>${lineChart({ w: W, h: 85, series: [{ pts: cash, color: '#7CC4FF', fill: 'rgba(90,169,255,.15)' }], ymin: 0, ymax: 100, xlab: xl, ylab: v => v.toFixed(0) + '%' })}
     <div class="grid" style="grid-template-columns:${two ? 'minmax(0,1fr) minmax(0,1.4fr)' : 'minmax(0,1fr)'};gap:8px;margin-top:6px"><div><div class="small muted">매매법별 (단독 결과)</div><table class="t"><tr><th class="l">매매법</th><th>비중</th><th>수익</th><th>MDD</th></tr>${R.res.map(x => { const a = x.r.yearly[y]; return `<tr><td class="l tx">${esc(slotName(x.slot))}</td><td>${+(+x.slot.w).toFixed(1)}%</td><td class="${a ? cls(a.ret) : ''}">${a ? pct(a.ret) : '—'}</td><td class="neg">${a ? pct(a.mdd) : '—'}</td></tr>`; }).join('')}</table></div>
     <div><div class="small muted">날짜별</div><div class="tw" style="max-height:260px;overflow-y:auto"><table class="t"><tr><th class="l">날짜</th><th>${TK}</th><th>총자산</th><th>현금</th><th>현금% (투자)</th><th>수익률</th><th>낙폭</th></tr>${rows.slice().reverse().map(d => `<tr><td class="l">${ymdFmt(d.ymd)}</td><td>${nfmt(DATA[dateIdxMap[d.ymd]][1])}</td><td>${money(cap * d.v)}</td><td>${money(cap * d.v * d.cash)}</td><td class="muted">${(d.cash * 100).toFixed(0)}% <span class="acc">(${(100 - d.cash * 100).toFixed(0)}%)</span></td><td class="${cls(d.v - 1)}">${pct((d.v - 1) * 100)}</td><td class="${d.dd < 0 ? 'neg' : 'dim'}">${pct(d.dd)}</td></tr>`).join('')}</table></div></div></div></div>`;
   closeYearModal(); const ov = document.createElement('div'); ov.id = 'ymodal'; ov.className = 'mover'; ov.innerHTML = html; ov.addEventListener('click', e => { if (e.target === ov) closeYearModal(); }); document.body.appendChild(ov);
