@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>트레이딩 랩 반기 v28.175</title>
+<title>트레이딩 랩 반기 v28.176</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>:root{--bg:#0A1428;--p1:#0E1A33;--p2:#13223F;--p3:#16264A;--ln:#24365C;--ln2:#1A2A4A;--bd:#2F4675;--tx:#E8EEF8;--t2:#B7C4DC;--t3:#9AABC9;--t4:#5E7299;--ac:#5AA9FF;--ac2:#7CC4FF;--acb:#1B3A70;--or:#F2A24A;--gr:#7FD69A;--rd:#FF8A7A;--rd2:#E0645A;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -131,7 +131,7 @@ input[type=date]{color-scheme:dark;cursor:pointer}.optbox .ckrow{display:flex;al
 .cpy{cursor:pointer;font-size:10px;opacity:.65;padding:0 1px}.cpy:hover{opacity:1}
 </style></head>
 <body>
-<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#2b8a7a">반기</span> <span class="ver">v28.175</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
+<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#2b8a7a">반기</span> <span class="ver">v28.176</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
 <div class="hdr-r"><span id="datadate" class="mono"></span><span id="sync">☁</span><button class="btn sm" data-act="cloud" title="이 기기의 설정·프리셋·실전·최적화 기록을 클라우드에 올려요. 다른 기기는 새로고침하면 받아요">☁ 전체 저장</button></div></header>
 <main id="app"></main>
 <script type="text/plain" id="fast-src">// ===== 최적화용 경량 엔진 (Web Worker) — 사이트 엔진과 연도별 수익률·MDD 동일 =====
@@ -2238,7 +2238,7 @@ function fastOnMessage(msg) {
 }
 
 // ===== 앱 공통: 상태·저장·입력·유틸 =====
-const APP_VER = 'v28.175';
+const APP_VER = 'v28.176';
 const ED = 'HALF'; // 'BEST' = SOXL추천판, 'HALF' = 반기 화면
 const LS_KEY = TK === 'SOXL' ? 'tlab_state_v1' : 'tlab_' + TK.toLowerCase() + '_state_v1';
 const SUPABASE_URL = 'https://geknetdxopjpyuhpmyyp.supabase.co';
@@ -2963,7 +2963,11 @@ const PF_FIELDS = ['SOXL', 'QQQ', 'TQQQ', 'SOXX', 'QLD'].reduce((a, t) => a.conc
 const PF_ORDER = '종목마다 종가 → 시가 → 고가 → 저가 (SOXL · QQQ · TQQQ · SOXX · QLD 순)';
 function renderPrice() {
   const nd = nextTradingDay(lastYmd()); const baseLast = BASE[BASE.length - 1][0]; const man = new Set(ST.manual.filter(p => p.d > baseLast).map(p => p.d));
-  let h = `<div class="grid g2w"><div class="grid" style="align-content:start"><div class="sec"><h3>하루치 입력 <span class="small muted">* 필수 · 저장하면 모든 기기·주가 페이지와 공유(hs-price)</span></h3>
+  const SPT = ['SOXL', 'QQQ', 'TQQQ', 'SOXX', 'QLD'];
+  let h = `<div class="grid g2w"><div class="grid" style="align-content:start"><div class="sec"><h3>시트에서 복사해 붙여넣기 <span class="small muted">구글 시트에서 날짜·시가·고가·저가·종가 5칸을 복사해 종목 칸에 붙여넣기 (여러 날 한꺼번에 가능)</span></h3>
+    <div class="grid" style="grid-template-columns:repeat(5,minmax(0,1fr));gap:5px">${SPT.map(t => `<div><div class="small" style="font-weight:700;margin-bottom:2px">${t}${t === 'SOXL' || t === 'QQQ' ? '*' : ''}</div><textarea class="in" id="sp-${t}" rows="2" style="width:100%;resize:vertical;font-size:11px" placeholder="날짜 시가 고가 저가 종가" oninput="spPrev(this)"></textarea><div class="small muted" id="spv-${t}" style="min-height:14px;font-size:10px;line-height:1.3"></div></div>`).join('')}</div>
+    <div class="row" style="margin-top:4px"><button class="btn pri" data-act="pr-sheet">붙여넣은 값 저장</button><span class="small muted">SOXL·QQQ는 필수 · 같은 날짜에 이미 넣은 다른 종목 값은 그대로 둠</span></div></div>
+    <div class="sec"><h3>하루치 입력 <span class="small muted">* 필수 · 저장하면 모든 기기·주가 페이지와 공유(hs-price)</span></h3>
     <div class="grid" style="grid-template-columns:repeat(4,minmax(0,1fr))"><label class="f" style="grid-column:span 2">날짜<input class="in" type="date" id="pr-date" value="${ymdToIso(nd)}"></label><div></div><div></div>
     ${PF_FIELDS.map(([t, k, l]) => `<label class="f">${l}${numInput({ v: '', step: 0.01, attrs: `data-pr="${t}.${k}"` })}</label>`).join('')}</div>
     <div class="row" style="margin-top:5px"><button class="btn pri" data-act="pr-save">저장</button><span class="small muted">SOXL·QQQ 종가만 있어도 모드 계산 가능</span></div></div>
@@ -2977,6 +2981,16 @@ function renderPrice() {
     <div class="small dim">가상 구간 없이 실제 주가만 사용 · SOXL 2010년은 지표 준비 기간이라 백테스트는 2011년부터</div></div></div></div>`;
   return h;
 }
+function parseSheetRows(txt) { // 구글 시트 5칸(날짜·시가·고가·저가·종가) 복사본 → [{d,o,h,l,c}]
+  const DRE = /(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})/; const out = [];
+  String(txt || '').split(/\r?\n/).forEach(line => { if (!line.trim()) return; const cells = line.includes('\t') ? line.split('\t') : null; const head = cells ? cells[0] : line; let d = null;
+    const m = head.match(DRE); if (m) d = String(+m[1] % 100).padStart(2, '0') + m[2].padStart(2, '0') + m[3].padStart(2, '0');
+    else { const u = head.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (u) d = String(+u[3] % 100).padStart(2, '0') + u[1].padStart(2, '0') + u[2].padStart(2, '0'); }
+    const rest = cells ? cells.slice(1) : line.replace(DRE, '').replace(/^[^\s]*/, '').replace(/(오전|오후|AM|PM)?\s*\d{1,2}:\d{2}(:\d{2})?/i, '').trim().split(/[\s;]+/);
+    const v = rest.map(parseNum).filter(x => isFinite(x)); if (!d || v.length < 4) { out.push({ err: line.trim() }); return; } out.push({ d, o: v[0], h: v[1], l: v[2], c: v[3] }); });
+  return out; }
+function spPrev(el) { const t = el.id.slice(3), box = document.getElementById('spv-' + t); if (!box) return; const rs = parseSheetRows(el.value); const base = BASE[BASE.length - 1][0];
+  box.innerHTML = rs.map(r => r.err ? '<span class="neg">형식 확인</span>' : `<span class="${r.d <= base ? 'neg' : ''}">${ymdFmt(r.d, true)} 종 ${nfmt(r.c)} · 시 ${nfmt(r.o)} · 고 ${nfmt(r.h)} · 저 ${nfmt(r.l)}${r.d <= base ? ' (내장됨)' : ''}</span>`).join('<br>'); }
 function parsePriceLine(s) { s = String(s).replace(/\s+$/, '').replace(/^\s+/, ''); const parts = s.includes('\t') ? s.split('\t').map(x => x.trim()) : s.split(/[,;\s]+/).filter(Boolean); if (!parts.length) return null; let d = null;
   const first = parts[0]; if (/^\d{4}[-./]\d{1,2}[-./]\d{1,2}$/.test(first)) { const [y, m, dd] = first.split(/[-./]/); d = String(+y % 100).padStart(2, '0') + m.padStart(2, '0') + dd.padStart(2, '0'); parts.shift(); }
   else if (/^\d{6}$/.test(first)) { d = first; parts.shift(); } else if (/^\d{8}$/.test(first)) { d = first.slice(2); parts.shift(); }
@@ -4109,6 +4123,14 @@ document.addEventListener('click', async e => {
       const ns = { id: ex ? ex.id : uid('bt'), name: nm, cap: +t.cap || 450000, sm: 1, y0: 2011, y1: 2026, opts: clone(t.opts || null), slots: clone(t.slots).map(s => { const x = Object.assign(s, { id: uid('s') }); delete x.open; return x; }) };
       if (ex) Object.assign(ex, ns); else g.sets.push(ns); if (!g.cur) g.cur = ns.id; t.from = nm; saveLocal(); render(); toast(`백테스트0에 '${nm}' 저장됨`); return; }
     case 'pr-parse': { const r = parsePriceLine($('#pr-line').value); if (!r) return; if (r.d) $('#pr-date').value = ymdToIso(r.d); $$('[data-pr]').forEach((el, i) => { if (isFinite(r.vals[i])) el.value = r.vals[i]; }); return; }
+    case 'pr-sheet': { const base = BASE[BASE.length - 1][0], by = {}; let bad = 0, old = 0;
+      ['SOXL', 'QQQ', 'TQQQ', 'SOXX', 'QLD'].forEach(t => { const el = $('#sp-' + t); if (!el) return; parseSheetRows(el.value).forEach(r => { if (r.err) { bad++; return; } if (r.d <= base) { old++; return; } (by[r.d] = by[r.d] || { d: r.d })[t] = { c: r.c, o: r.o, h: r.h, l: r.l }; }); });
+      if (bad) return toast('형식을 확인하세요 — 날짜·시가·고가·저가·종가 5칸', 3500);
+      const list = Object.keys(by).sort().map(d => { const ex = ST.manual.find(x => x.d === d); return Object.assign({}, ex ? clone(ex) : {}, by[d]); });
+      if (!list.length) return toast(old ? '내장 데이터(' + ymdFmt(base) + ') 이후 날짜만 추가할 수 있어요' : '붙여넣은 값이 없어요');
+      const miss = list.filter(p => !(p.SOXL && isFinite(p.SOXL.c) && p.QQQ && isFinite(p.QQQ.c))).map(p => ymdFmt(p.d, true));
+      if (miss.length) return toast('SOXL·QQQ 종가가 없는 날짜: ' + miss.join(', '), 4000);
+      await savePrices(list); render(); return; }
     case 'pr-save': { const d = isoToYmd($('#pr-date').value); if (!/^\d{6}$/.test(d)) return toast('날짜를 확인하세요'); const vals = $$('[data-pr]').map(el => parseNum(el.value));
       const p = rowToManual(d, vals); if (!p.SOXL || !isFinite(p.SOXL.c) || !p.QQQ || !isFinite(p.QQQ.c)) return toast('SOXL 종가와 QQQ 종가는 꼭 넣어주세요');
       if (d <= BASE[BASE.length - 1][0]) return toast('내장 데이터(' + ymdFmt(BASE[BASE.length - 1][0]) + ') 이후 날짜만 추가할 수 있어요');
