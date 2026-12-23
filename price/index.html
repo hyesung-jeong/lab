@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>트레이딩 랩 주가 데이터 v28.177</title>
+<title>트레이딩 랩 주가 데이터 v28.178</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>:root{--bg:#0A1428;--p1:#0E1A33;--p2:#13223F;--p3:#16264A;--ln:#24365C;--ln2:#1A2A4A;--bd:#2F4675;--tx:#E8EEF8;--t2:#B7C4DC;--t3:#9AABC9;--t4:#5E7299;--ac:#5AA9FF;--ac2:#7CC4FF;--acb:#1B3A70;--or:#F2A24A;--gr:#7FD69A;--rd:#FF8A7A;--rd2:#E0645A;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -65,6 +65,7 @@ table.t{width:100%;border-collapse:collapse}
 .kpi .s{font-size:10px;color:var(--t4)}
 .kpi .s2{font:600 12px var(--mono);color:var(--t3);display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:1px}.kpi .s2 b{color:#E8EEF8;font-weight:700}.kpi .s2 b.acc{color:var(--ac2)}
 .tabs{display:flex;gap:3px;flex-wrap:wrap;align-items:center}
+[data-act=set-pick],[data-act=live-pick]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.tab.dragging{opacity:.45;outline:2px dashed var(--ac,#5AA9FF)}body.dragmode{cursor:grabbing}
 .tab{min-height:24px;padding:0 9px;border-radius:999px;border:1px solid var(--bd);background:var(--p1);color:var(--t2);font-size:12px;cursor:pointer;font-weight:600}
 .tab.on{background:var(--acb);border-color:var(--ac);color:#fff}
 .slot{border:1px solid var(--ln);border-radius:7px;background:var(--p2);padding:4px 6px;display:flex;flex-direction:column;gap:3px}
@@ -131,7 +132,7 @@ input[type=date]{color-scheme:dark;cursor:pointer}.optbox .ckrow{display:flex;al
 .cpy{cursor:pointer;font-size:10px;opacity:.65;padding:0 1px}.cpy:hover{opacity:1}
 </style></head>
 <body>
-<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#d9822b">주가 데이터</span> <span class="ver">v28.177</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
+<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#d9822b">주가 데이터</span> <span class="ver">v28.178</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
 <div class="hdr-r"><span id="datadate" class="mono"></span><span id="sync">☁</span><button class="btn sm" data-act="cloud" title="이 기기의 설정·프리셋·실전·최적화 기록을 클라우드에 올려요. 다른 기기는 새로고침하면 받아요">☁ 전체 저장</button></div></header>
 <main id="app"></main>
 <script type="text/plain" id="fast-src">// ===== 최적화용 경량 엔진 (Web Worker) — 사이트 엔진과 연도별 수익률·MDD 동일 =====
@@ -2238,7 +2239,7 @@ function fastOnMessage(msg) {
 }
 
 // ===== 앱 공통: 상태·저장·입력·유틸 =====
-const APP_VER = 'v28.177';
+const APP_VER = 'v28.178';
 const ED = 'PRICE'; // 'BEST' = SOXL추천판
 const LS_KEY = TK === 'SOXL' ? 'tlab_state_v1' : 'tlab_' + TK.toLowerCase() + '_state_v1';
 const SUPABASE_URL = 'https://geknetdxopjpyuhpmyyp.supabase.co';
@@ -2295,8 +2296,8 @@ function lsWrite() { const j = JSON.stringify(ST); try { localStorage.setItem(LS
     try { if (ST.opt && ST.opt.history && ST.opt.history.length > 5) { ST.opt.history = ST.opt.history.slice(0, 5).map(h => Object.assign({}, h, { top: (h.top || []).slice(0, 5) })); localStorage.setItem(LS_KEY, JSON.stringify(ST)); toast('브라우저 저장 공간이 부족해서 최적화 기록을 최근 5개로 줄였어요'); return true; } } catch (e2) { }
     saveFail(e); return false; } }
 function saveFail(e) { if (Date.now() - _saveWarn > 60000) { _saveWarn = Date.now(); try { toast('⚠ 브라우저 저장 실패 (' + (e && e.name || '') + ') — 새로고침하면 바뀐 내용이 사라질 수 있어요. ☁ 전체저장을 눌러두세요', 8000); } catch (x) { } } setSync('⚠ 브라우저 저장 실패', true); }
-function saveLocal() { ST.savedAt = Date.now(); clearTimeout(_saveT); _saveT = setTimeout(lsWrite, 200); }
-function saveNow() { clearTimeout(_saveT); ST.savedAt = Date.now(); lsWrite(); }
+function saveLocal() { ST.savedAt = Date.now(); clearTimeout(_saveT); _saveT = setTimeout(lsWrite, 200); autoPush(); }
+function saveNow() { clearTimeout(_saveT); ST.savedAt = Date.now(); lsWrite(); autoPush(); }
 // 다른 탭(창)에서 더 최근에 저장했으면 그 상태를 받아옴 → 열어둔 예전 탭이 최신 설정을 덮어쓰지 않게
 function lsNewer() { try { const j = localStorage.getItem(LS_KEY); if (!j) return null; const s = JSON.parse(j); return s && s.ver === 1 && (s.savedAt || 0) > (ST.savedAt || 0) ? s : null; } catch (e) { return null; } }
 function adoptLocal() { if (!lsNewer()) return false; const page = ST.page; ST = loadState(); ST.page = page; if (typeof fixSlotIds === 'function') fixSlotIds(); if (typeof btSwapTo === 'function') btSwapTo(ST.page); if (typeof invalidate === 'function') invalidate(); if (typeof render === 'function') render(); return true; }
@@ -2322,9 +2323,17 @@ function setSync(t, bad) { const e = $('#sync'); if (e) { e.textContent = t; e.s
 function stateForCloud() { const s = clone(ST); delete s.page; if (s.btSwap) { const k = s.btSwap === true ? 'bt2' : s.btSwap; const t = s.bt; s.bt = s[k]; s[k] = t; } delete s.btSwap; s.opt = Object.assign({}, s.opt, { history: (s.opt.history || []).slice(0, 30) }); return s; }
 async function cloudSaveAll() {
   setSync('☁ 저장 중…'); ST.snapAt = Date.now(); saveNow();
-  try { await cloudPut(CLOUD_ID, stateForCloud()); setSync('☁ 저장됨 ' + new Date().toTimeString().slice(0, 5)); toast('전체 저장 완료 — 다른 기기는 새로고침하면 이 상태로 열려요'); }
+  try { await cloudPut(CLOUD_ID, stateForCloud()); try { _lastSig = cloudSig(); } catch (e) { } setSync('☁ 저장됨 ' + new Date().toTimeString().slice(0, 5)); toast('전체 저장 완료 — 다른 기기는 새로고침하면 이 상태로 열려요'); }
   catch (e) { setSync('☁ 저장 실패: ' + e.message, true); }
 }
+// v28.178: 자동 클라우드 저장 — 사용자가 직접 바꾼 내용만(클릭·입력 직후 저장), 내용이 바뀌었을 때만 2.5초 뒤 올림. 불러오기·주가 받기·탭 이동만으로는 올리지 않음
+let _initDone = false, _uAt = 0, _pushT = 0, _lastSig = null;
+['click', 'input', 'change', 'keydown'].forEach(t => document.addEventListener(t, e => { if (e.isTrusted) _uAt = Date.now(); }, true));
+function cloudSig() { const s = stateForCloud(); delete s.savedAt; delete s.snapAt; return JSON.stringify(s); }
+function autoPush() { if (!_initDone || Date.now() - _uAt > 4000) return; clearTimeout(_pushT);
+  _pushT = setTimeout(async () => { let sig; try { sig = cloudSig(); } catch (e) { return; } if (sig === _lastSig) return;
+    ST.snapAt = Date.now(); try { localStorage.setItem(LS_KEY, JSON.stringify(ST)); } catch (e) { } setSync('☁ 자동 저장 중…');
+    try { await cloudPut(CLOUD_ID, stateForCloud()); _lastSig = sig; setSync('☁ 자동 저장됨 ' + new Date().toTimeString().slice(0, 5)); } catch (e) { setSync('☁ 자동 저장 실패: ' + e.message, true); } }, 2500); }
 function grpOf(S, k) { return S.btSwap === k ? S.bt : S[k]; } // v28.90: 클라우드 최신본을 불러올 때 이 기기에만 있는 실전 탭·백테스트0- 조합은 지키기
 function cloudKeep(L, c) { const lb = grpOf(L, 'bt24'); return { newer: (L.savedAt || 0) > (c.savedAt || 0), live: JSON.parse(JSON.stringify(L.live || { cur: null, tabs: [] })), b24: lb ? JSON.parse(JSON.stringify(lb)) : null }; }
 function cloudMerge(k) { let n = 0; if (!ST.live || !ST.live.tabs) ST.live = { cur: null, tabs: [] }; const T = ST.live.tabs;
@@ -2334,7 +2343,7 @@ function cloudMerge(k) { let n = 0; if (!ST.live || !ST.live.tabs) ST.live = { c
   if (n) setTimeout(() => toast(`클라우드 최신본을 불러오면서 이 기기에만 있던 실전 탭·백테스트0- 조합 ${n}개를 지켰어요 — '전체 저장'을 누르면 다른 기기에도 반영돼요`), 800); return n; }
 async function cloudInit() {
   try { const c = await cloudGet(CLOUD_ID);
-    if (c && c.ver === 1 && (c.snapAt || 0) > (ST.snapAt || 0)) { const page = ST.page; const man = ST.manual; const keep = cloudKeep(ST, c); ST = Object.assign(defaultState(), c); ST.page = page; cloudMerge(keep); if (typeof fixSlotIds === 'function') fixSlotIds(); ST.manual = mergeManual(man, c.manual || []); if (typeof seedSets === 'function') { seedSets(); seedCal(); seedRen2(); seedCg(); seedUpd(); seedFree(); seedHold(); seedOne(); seedOne2(); seedRec(); seedLime(); seedRen3(); seedDpk(); seedDpk2(); seedDpk3(); seedDpk4(); seedDpk5(); seedDpk6(); seedDpk7(); seedSx1(); seedCy1(); seedTk2(); seedTk3(); seedFr1(); seedLw(); if (typeof seedBt2 === 'function') seedBt2(); } saveNow(); setSync('☁ 최신본 불러옴'); return true; }
+    if (c && c.ver === 1 && (c.snapAt || 0) > (ST.snapAt || 0)) { const page = ST.page; const man = ST.manual; const keep = cloudKeep(ST, c); ST = Object.assign(defaultState(), c); ST.page = page; cloudMerge(keep); _lastSig = null; if (typeof fixSlotIds === 'function') fixSlotIds(); ST.manual = mergeManual(man, c.manual || []); if (typeof seedSets === 'function') { seedSets(); seedCal(); seedRen2(); seedCg(); seedUpd(); seedFree(); seedHold(); seedOne(); seedOne2(); seedRec(); seedLime(); seedRen3(); seedDpk(); seedDpk2(); seedDpk3(); seedDpk4(); seedDpk5(); seedDpk6(); seedDpk7(); seedSx1(); seedCy1(); seedTk2(); seedTk3(); seedFr1(); seedLw(); if (typeof seedBt2 === 'function') seedBt2(); } saveNow(); setSync('☁ 최신본 불러옴'); return true; }
     setSync(c ? '☁ 준비됨' : '☁ 클라우드 비어 있음 · 저장으로 올리기'); } catch (e) { setSync('☁ 오프라인 (' + e.message + ')', true); }
   return false;
 }
@@ -2520,7 +2529,7 @@ function setPeriod(nm) { const m = String(nm).match(/(\d{2}(?:\.\d{2})?)~(\d{2}(
 function setMddKey(nm) { const m = String(nm).match(/MDD\s?(\d+)/); if (m) return +m[1]; if (/안정형/.test(nm)) return 25; if (/균형형/.test(nm)) return 30; if (/수익형/.test(nm)) return 35; if (/저MDD 고점30/.test(nm)) return 15; if (/금액하락(\d+)/.test(nm)) return +nm.match(/금액하락(\d+)/)[1]; if (/[34]개 조합/.test(nm)) return 20; if (/^동파/.test(nm)) return 90; return 99; }
 const G7 = [['선택', '선택학습', '22년만 학습 → 기준 어긴 해를 하나씩 학습에 추가 (학습순서는 세트 설명)'], ['전연도', '전연도학습', '11~26 전 연도를 한 번에 학습 · 검증연도 없음'], ['검증', '검증분리', '학습 11·12·13·15·16·18·19·20·22·24·25·26 · 검증 14·17·21·23'], ['', '기타', '']];
 function setGroups7(sets, curId) { const g = nm => { const w = String(nm).split(' ')[0]; return G7.some(x => x[0] && x[0] === w) ? w : ''; };
-  return G7.map(([k, lab, d]) => { const arr = sets.filter(s => g(s.name) === k).sort((a, b) => setMddKey(a.name.replace(/도달전MDD\d+/, '')) - setMddKey(b.name.replace(/도달전MDD\d+/, '')) || a.name.localeCompare(b.name)); if (!arr.length) return '';
+  return G7.map(([k, lab, d]) => { const arr = sets.filter(s => g(s.name) === k).sort((a, b) => oc(a, b) || setMddKey(a.name.replace(/도달전MDD\d+/, '')) - setMddKey(b.name.replace(/도달전MDD\d+/, '')) || a.name.localeCompare(b.name)); if (!arr.length) return '';
     return `<div class="sgrp"><div class="sgl"><b>${lab}</b> <span class="dim">${arr.length} · ${d}</span></div><div class="tabs">${arr.map(s => `<button class="tab ${s.id === curId ? 'on' : ''}" data-act="set-pick" data-id="${s.id}">${esc(s.name)}</button>`).join('')}</div></div>`; }).join(''); }
 function valYear(set, y) { // v28.3: 백테스트13·14(12월 최적화) — 학습에 안 쓴 검증 연도 (1월 시작 14·17·21·23, 12월 시작 13·16·20·22)
   if (set && ST.page === 'bt19') return +y < 2013; /* 백테스트17: 11·12년은 학습 안 함 */ if (!set || !(ST.page === 'bt15' || ST.page === 'bt16')) return false; return (set.sm === 12 ? [2013, 2016, 2020, 2022] : [2014, 2017, 2021, 2023]).includes(+y); }
@@ -2528,11 +2537,34 @@ function setGroups15(sets, curId) { // v28.3: 12월 최적화 탭 — 만족 조
   const goal = n => { let m = n.match(/ MDD(\d+)/); if (m) return [+m[1], `CAGR 최대 · MDD ${m[1]} 이내`]; m = n.match(/매년\+(\d+)%/); if (m) return [100 + +m[1], `매년 +${m[1]}% 달성 · MDD 최소`]; m = n.match(/최저\+(\d+)%/); if (m) return [190 + +m[1] / 100, `모든 연도 +${m[1]}% 이상 · CAGR 최대`]; if (/최대\+\d+%/.test(n)) return [200, '매년 최고수익 최대치 · MDD 최소']; return [300, '기타']; };
   const fo = n => { const F = ['SOXX RSI3', 'SOXX 연합', 'QQQ+SOXX', 'RSI3', '연합']; const i = F.findIndex(x => n.startsWith(x + ' ')); return [3, 4, 2, 0, 1][i] ?? 9; };
   const G = new Map(); sets.forEach(s => { const [k, l] = goal(s.name); if (!G.has(k)) G.set(k, { l, a: [] }); G.get(k).a.push(s); });
-  return Array.from(G.keys()).sort((a, b) => a - b).map(k => { const g = G.get(k); const sm = n => / · 12월$/.test(n) ? 2 : / · 1월$/.test(n) ? 1 : 0; const arr = g.a.slice().sort((a, b) => fo(a.name) - fo(b.name) || sm(a.name) - sm(b.name) || a.name.localeCompare(b.name));
+  return Array.from(G.keys()).sort((a, b) => a - b).map(k => { const g = G.get(k); const sm = n => / · 12월$/.test(n) ? 2 : / · 1월$/.test(n) ? 1 : 0; const arr = g.a.slice().sort((a, b) => oc(a, b) || fo(a.name) - fo(b.name) || sm(a.name) - sm(b.name) || a.name.localeCompare(b.name));
     return `<div class="sgrp"><div class="sgl">${esc(g.l)} <span class="dim">${arr.length}</span></div><div class="tabs">${arr.map(s => `<button class="tab ${s.id === curId ? 'on' : ''}" data-act="set-pick" data-id="${s.id}">${esc(s.name)}</button>`).join('')}</div></div>`; }).join(''); }
-function setGroupsHtml(sets, curId) { if (ST.page === 'bt7') return setGroups7(sets, curId); if (ST.page === 'bt15' || ST.page === 'bt16' || ST.page === 'bt17' || ST.page === 'bt18' || ST.page === 'bt19' || ST.page === 'bt20' || ST.page === 'bt21' || ST.page === 'bt22' || ST.page === 'bt23' || ST.page === 'bt25' || ST.page === 'bt26') return setGroups15(sets, curId); if (ST.page === 'bt8' || ST.page === 'bt9' || ST.page === 'bt10' || ST.page === 'bt12' || ST.page === 'bt13' || ST.page === 'bt14' || ST.page === 'bt15' || ST.page === 'bt16' || ST.page === 'bt17' || ST.page === 'bt18' || ST.page === 'bt19' || ST.page === 'bt20' || ST.page === 'bt21' || ST.page === 'bt22' || ST.page === 'bt23' || ST.page === 'bt25' || ST.page === 'bt26') return `<div class="sgrp"><div class="tabs">${sets.slice().sort((a, b) => setMddKey(a.name) - setMddKey(b.name) || a.name.localeCompare(b.name)).map(s => `<button class="tab ${s.id === curId ? 'on' : ''}" data-act="set-pick" data-id="${s.id}">${esc(s.name)}</button>`).join('')}</div></div>`; const G = new Map(); sets.forEach(s => { const k = setPeriod(s.name); if (!G.has(k)) G.set(k, []); G.get(k).push(s); });
+function oc(a, b) { return (a.ord ?? 1e9) - (b.ord ?? 1e9); } // v28.178: 끌어서 바꾼 순서 우선
+// v28.178: 세트 버튼·실전 탭 끌어서 순서 바꾸기 (PC: 끌기 · 휴대폰: 길게 누른 뒤 끌기)
+(function () { let D = null, lpT = 0, justAt = 0;
+  const ACTS = ['set-pick', 'live-pick'];
+  const start = (b, e) => { D.on = true; D.b.classList.add('dragging'); document.body.classList.add('dragmode'); if (navigator.vibrate && e.pointerType === 'touch') try { navigator.vibrate(15); } catch (x) { } };
+  document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('button[data-act]'); if (!b || !ACTS.includes(b.dataset.act) || e.button > 0) return;
+    D = { b, act: b.dataset.act, box: b.parentNode, x: e.clientX, y: e.clientY, on: false, touch: e.pointerType !== 'mouse' };
+    if (D.touch) { clearTimeout(lpT); lpT = setTimeout(() => { if (D && !D.on) start(D.b, e); }, 380); } }, true);
+  document.addEventListener('pointermove', e => { if (!D) return; const dx = e.clientX - D.x, dy = e.clientY - D.y;
+    if (!D.on) { if (D.touch) { if (Math.hypot(dx, dy) > 8) { clearTimeout(lpT); D = null; } return; } if (Math.hypot(dx, dy) < 6) return; start(D.b, e); }
+    e.preventDefault(); const el = document.elementFromPoint(e.clientX, e.clientY); const o = el && el.closest && el.closest('button[data-act="' + D.act + '"]');
+    if (!o || o === D.b || o.parentNode !== D.box) return; const r = o.getBoundingClientRect(); const after = e.clientX > r.left + r.width / 2;
+    D.box.insertBefore(D.b, after ? o.nextSibling : o); }, { passive: false });
+  document.addEventListener('touchmove', e => { if (D && D.on) e.preventDefault(); }, { passive: false });
+  document.addEventListener('contextmenu', e => { if (D) e.preventDefault(); });
+  const end = () => { clearTimeout(lpT); if (!D) return; const d = D; D = null; if (!d.on) return; d.b.classList.remove('dragging'); document.body.classList.remove('dragmode'); justAt = Date.now();
+    const ids = Array.from(d.box.querySelectorAll('button[data-act="' + d.act + '"]')).map(x => x.dataset.id);
+    if (d.act === 'set-pick') { const g = ST.bt; ids.forEach((id, i) => { const s = (g.sets || []).find(x => x.id === id); if (s) s.ord = i; }); const S = g.sets || [], pos = S.map((x, i) => ids.includes(x.id) ? i : -1).filter(i => i >= 0), byId = new Map(S.map(x => [x.id, x])); ids.filter(id => byId.has(id)).forEach((id, k) => { S[pos[k]] = byId.get(id); }); }
+    else { const T = ST.live.tabs, m = new Map(T.map(t => [t.id, t])); const nt = ids.map(id => m.get(id)).filter(Boolean); T.forEach(t => { if (!ids.includes(t.id)) nt.push(t); }); ST.live.tabs = nt; }
+    _uAt = Date.now(); saveLocal(); if (typeof render === 'function') render(); };
+  document.addEventListener('pointerup', end, true); document.addEventListener('pointercancel', () => { if (D && D.on) end(); else { clearTimeout(lpT); D = null; } }, true);
+  document.addEventListener('click', e => { if (Date.now() - justAt < 350) { e.stopPropagation(); e.preventDefault(); } }, true);
+})();
+function setGroupsHtml(sets, curId) { if (ST.page === 'bt7') return setGroups7(sets, curId); if (ST.page === 'bt15' || ST.page === 'bt16' || ST.page === 'bt17' || ST.page === 'bt18' || ST.page === 'bt19' || ST.page === 'bt20' || ST.page === 'bt21' || ST.page === 'bt22' || ST.page === 'bt23' || ST.page === 'bt25' || ST.page === 'bt26') return setGroups15(sets, curId); if (ST.page === 'bt8' || ST.page === 'bt9' || ST.page === 'bt10' || ST.page === 'bt12' || ST.page === 'bt13' || ST.page === 'bt14' || ST.page === 'bt15' || ST.page === 'bt16' || ST.page === 'bt17' || ST.page === 'bt18' || ST.page === 'bt19' || ST.page === 'bt20' || ST.page === 'bt21' || ST.page === 'bt22' || ST.page === 'bt23' || ST.page === 'bt25' || ST.page === 'bt26') return `<div class="sgrp"><div class="tabs">${sets.slice().sort((a, b) => oc(a, b) || setMddKey(a.name) - setMddKey(b.name) || a.name.localeCompare(b.name)).map(s => `<button class="tab ${s.id === curId ? 'on' : ''}" data-act="set-pick" data-id="${s.id}">${esc(s.name)}</button>`).join('')}</div></div>`; const G = new Map(); sets.forEach(s => { const k = setPeriod(s.name); if (!G.has(k)) G.set(k, []); G.get(k).push(s); });
   const pk = k => k ? k.split('~').map(parseFloat) : [999, 999]; const keys = Array.from(G.keys()).sort((a, b) => { const x = pk(a), y = pk(b); return x[0] - y[0] || x[1] - y[1]; });
-  return keys.map(k => { const arr = G.get(k).slice().sort((a, b) => setMddKey(a.name) - setMddKey(b.name) || a.name.localeCompare(b.name));
+  return keys.map(k => { const arr = G.get(k).slice().sort((a, b) => oc(a, b) || setMddKey(a.name) - setMddKey(b.name) || a.name.localeCompare(b.name));
     return `<div class="sgrp"><div class="sgl">${k ? esc(k) + ' 학습' : '기간 표기 없음'} <span class="dim">${arr.length}</span></div><div class="tabs">${arr.map(s => `<button class="tab ${s.id === curId ? 'on' : ''}" data-act="set-pick" data-id="${s.id}">${esc(s.name)}</button>`).join('')}</div></div>`; }).join(''); }
 function paramPanel(slot) {
   const pgs = sitePresetGroups(slot.type); const p = slot.p; const sid = slot.id; const _po = x => `<option value="${x.id}" ${x.id === slot.presetId ? 'selected' : ''}>${esc(x.name)}</option>`; const _cur = presetById(slot.presetId); const _has = pgs.some(([, l]) => l.some(x => x.id === slot.presetId));
@@ -5029,6 +5061,7 @@ function renderMemo() { return `<div class="sec memo"><h3>메모장<span class="
 async function boot() {
   initInputs(); ST = loadState(); if (fixSlotIds()) saveLocal(); seedSets(); seedCal(); seedRen2(); seedCg(); seedUpd(); seedFree(); seedHold(); seedOne(); seedOne2(); seedRec(); seedLime(); seedRen3(); seedDpk(); seedDpk2(); seedDpk3(); seedDpk4(); seedDpk5(); seedDpk6(); seedDpk7(); seedSx1(); seedCy1(); seedTk2(); seedTk3(); seedFr1(); seedLw(); seedBt2(); seedBt0(); seedNh1(); seedM15(); seedB11(); seedBt4(); seedBe1(); seedCap1(); seedRen26(); seedRen27(); seedBt5(); seedDpk8(); seedDpk9(); seedDpk10(); seedB11b(); seedNb1(); seedRen28(); seedFull1(); seedFull2(); seedT40(); seedBt6(); seedDu8(); seedDuV2(); seedBt6b(); seedBt6c(); seedZz(); seedFull3(); seedRen29(); seedN40(); seedS12n(); seedS12m(); seedJt(); seedJa(); seedAl(); purgeSx(); seedQ(); seedU10(); seedB12(); seedRec2(); seedNx1(); seedW15(); seedRm15(); seedW20(); seedTqa(); seedTqb(); ren7(); mv8(); mv9(); rm120(); rmDp127(); up121(); ren8(); mvLime(); seedRs146(); seedCl146(); seedCl148(); rm25b9(); seedFz150(); seedOpa153(); seedOpa154(); seedOpa155(); seedDz('dz156'); seedDy157(); /*DZRE*/ seedDzRe('dz190_f225'); /*DNRE*/ seedDnRe('dn209_f225'); /*ATRRE*/ seedAtrRe('a5_0242'); /*NNRE*/ seedNnRe('n5_0242'); /*BQRE*/ seedBqRe('bq0813'); /*TTRE*/ seedTtRe('tt1214b'); /*TWRE*/ seedTwRe('tw1214'); /*USRE*/ seedUsRe('us_0920'); snapOrig(); if (TK === 'SOXL' && !ST.seeded.includes('dy158')) { ST.seeded.push('dy158'); ST.seeded = ST.seeded.filter(x => x !== 'dz156'); seedDz('dz156'); } clean160(); seedOpa161(); seedMix194(); seedLime5(); seedRegDp('rdp1'); seedStRe('st5'); mergeTq(); fixEdPage(); fixDp6(); seedHalf(); seedReopt(); purgeSets(); hideSets(); snapOrig(); fixPg148(); fixEdPage(); btSwapTo(ST.page); buildData(ST.manual); render();
   setSync('☁ 확인 중…'); const [a, b] = await Promise.all([cloudInit(), priceInit()]); if (a || b) { seedBt2(); seedBt0(); seedNh1(); seedM15(); seedB11(); seedBt4(); seedBe1(); seedCap1(); seedRen26(); seedRen27(); seedBt5(); seedB11b(); seedNb1(); seedRen28(); seedFull1(); seedFull2(); seedT40(); seedBt6(); seedDu8(); seedDuV2(); seedBt6b(); seedBt6c(); seedZz(); seedFull3(); seedRen29(); seedN40(); seedS12n(); seedS12m(); seedJt(); seedJa(); seedAl(); purgeSx(); seedQ(); seedU10(); seedB12(); seedRec2(); seedNx1(); seedW15(); seedRm15(); seedW20(); seedTqa(); seedTqb(); ren7(); mv8(); mv9(); rm120(); rmDp127(); up121(); ren8(); mvLime(); seedRs146(); seedCl146(); seedCl148(); rm25b9(); seedFz150(); seedOpa153(); seedOpa154(); seedOpa155(); seedDz('dz156'); seedDy157(); /*DZRE*/ seedDzRe('dz190_f225'); /*DNRE*/ seedDnRe('dn209_f225'); /*ATRRE*/ seedAtrRe('a5_0242'); /*NNRE*/ seedNnRe('n5_0242'); /*BQRE*/ seedBqRe('bq0813'); /*TTRE*/ seedTtRe('tt1214b'); /*TWRE*/ seedTwRe('tw1214'); /*USRE*/ seedUsRe('us_0920'); snapOrig(); if (TK === 'SOXL' && !ST.seeded.includes('dy158')) { ST.seeded.push('dy158'); ST.seeded = ST.seeded.filter(x => x !== 'dz156'); seedDz('dz156'); } clean160(); seedOpa161(); seedMix194(); seedLime5(); seedRegDp('rdp1'); seedStRe('st5'); mergeTq(); fixEdPage(); fixDp6(); seedHalf(); seedReopt(); purgeSets(); hideSets(); snapOrig(); fixPg148(); fixEdPage(); btSwapTo(ST.page); buildData(ST.manual); invalidate(); render(); }
+  try { _lastSig = cloudSig(); } catch (e) { } _initDone = true;
   window.addEventListener('beforeunload', () => { if (!lsNewer()) saveNow(); });
   window.addEventListener('storage', e => { if (e.key === LS_KEY && e.newValue) adoptLocal(); });
   let _visBusy = false; document.addEventListener('visibilitychange', async () => { // 앱으로 돌아오면 클라우드 최신본·주가 다시 확인
