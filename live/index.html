@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>트레이딩 랩 SOXL 실전현황 v28.178</title>
+<title>트레이딩 랩 SOXL 실전현황 v28.179</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>:root{--bg:#0A1428;--p1:#0E1A33;--p2:#13223F;--p3:#16264A;--ln:#24365C;--ln2:#1A2A4A;--bd:#2F4675;--tx:#E8EEF8;--t2:#B7C4DC;--t3:#9AABC9;--t4:#5E7299;--ac:#5AA9FF;--ac2:#7CC4FF;--acb:#1B3A70;--or:#F2A24A;--gr:#7FD69A;--rd:#FF8A7A;--rd2:#E0645A;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -65,7 +65,7 @@ table.t{width:100%;border-collapse:collapse}
 .kpi .s{font-size:10px;color:var(--t4)}
 .kpi .s2{font:600 12px var(--mono);color:var(--t3);display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:1px}.kpi .s2 b{color:#E8EEF8;font-weight:700}.kpi .s2 b.acc{color:var(--ac2)}
 .tabs{display:flex;gap:3px;flex-wrap:wrap;align-items:center}
-[data-act=set-pick],[data-act=live-pick]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.tab.dragging{opacity:.45;outline:2px dashed var(--ac,#5AA9FF)}body.dragmode{cursor:grabbing}
+[data-act=set-pick],[data-act=live-pick]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none}.tab.dragging{opacity:.45;outline:2px dashed var(--ac,#5AA9FF)}body.dragmode{cursor:grabbing}
 .tab{min-height:24px;padding:0 9px;border-radius:999px;border:1px solid var(--bd);background:var(--p1);color:var(--t2);font-size:12px;cursor:pointer;font-weight:600}
 .tab.on{background:var(--acb);border-color:var(--ac);color:#fff}
 .slot{border:1px solid var(--ln);border-radius:7px;background:var(--p2);padding:4px 6px;display:flex;flex-direction:column;gap:3px}
@@ -132,7 +132,7 @@ input[type=date]{color-scheme:dark;cursor:pointer}.optbox .ckrow{display:flex;al
 .cpy{cursor:pointer;font-size:10px;opacity:.65;padding:0 1px}.cpy:hover{opacity:1}
 </style></head>
 <body>
-<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#d9822b">SOXL 실전현황</span> <span class="ver">v28.178</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
+<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#d9822b">SOXL 실전현황</span> <span class="ver">v28.179</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
 <div class="hdr-r"><span id="datadate" class="mono"></span><span id="sync">☁</span><button class="btn sm" data-act="cloud" title="이 기기의 설정·프리셋·실전·최적화 기록을 클라우드에 올려요. 다른 기기는 새로고침하면 받아요">☁ 전체 저장</button></div></header>
 <main id="app"></main>
 <script type="text/plain" id="fast-src">// ===== 최적화용 경량 엔진 (Web Worker) — 사이트 엔진과 연도별 수익률·MDD 동일 =====
@@ -2239,7 +2239,7 @@ function fastOnMessage(msg) {
 }
 
 // ===== 앱 공통: 상태·저장·입력·유틸 =====
-const APP_VER = 'v28.178';
+const APP_VER = 'v28.179';
 const ED = 'LIVE'; // 'BEST' = SOXL추천판
 const LS_KEY = TK === 'SOXL' ? 'tlab_state_v1' : 'tlab_' + TK.toLowerCase() + '_state_v1';
 const SUPABASE_URL = 'https://geknetdxopjpyuhpmyyp.supabase.co';
@@ -2546,9 +2546,9 @@ function oc(a, b) { return (a.ord ?? 1e9) - (b.ord ?? 1e9); } // v28.178: 끌어
   const start = (b, e) => { D.on = true; D.b.classList.add('dragging'); document.body.classList.add('dragmode'); if (navigator.vibrate && e.pointerType === 'touch') try { navigator.vibrate(15); } catch (x) { } };
   document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('button[data-act]'); if (!b || !ACTS.includes(b.dataset.act) || e.button > 0) return;
     D = { b, act: b.dataset.act, box: b.parentNode, x: e.clientX, y: e.clientY, on: false, touch: e.pointerType !== 'mouse' };
-    if (D.touch) { clearTimeout(lpT); lpT = setTimeout(() => { if (D && !D.on) start(D.b, e); }, 380); } }, true);
+    if (D.touch) { clearTimeout(lpT); lpT = setTimeout(() => { if (D && !D.on) start(D.b, e); }, 300); } }, true);
   document.addEventListener('pointermove', e => { if (!D) return; const dx = e.clientX - D.x, dy = e.clientY - D.y;
-    if (!D.on) { if (D.touch) { if (Math.hypot(dx, dy) > 8) { clearTimeout(lpT); D = null; } return; } if (Math.hypot(dx, dy) < 6) return; start(D.b, e); }
+    if (!D.on) { if (D.touch) { if (Math.hypot(dx, dy) > 12) { clearTimeout(lpT); D = null; } return; } if (Math.hypot(dx, dy) < 6) return; start(D.b, e); }
     e.preventDefault(); const el = document.elementFromPoint(e.clientX, e.clientY); const o = el && el.closest && el.closest('button[data-act="' + D.act + '"]');
     if (!o || o === D.b || o.parentNode !== D.box) return; const r = o.getBoundingClientRect(); const after = e.clientX > r.left + r.width / 2;
     D.box.insertBefore(D.b, after ? o.nextSibling : o); }, { passive: false });
