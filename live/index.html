@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>트레이딩 랩 SOXL 실전현황 v28.180</title>
+<title>트레이딩 랩 SOXL 실전현황 v28.181</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>:root{--bg:#0A1428;--p1:#0E1A33;--p2:#13223F;--p3:#16264A;--ln:#24365C;--ln2:#1A2A4A;--bd:#2F4675;--tx:#E8EEF8;--t2:#B7C4DC;--t3:#9AABC9;--t4:#5E7299;--ac:#5AA9FF;--ac2:#7CC4FF;--acb:#1B3A70;--or:#F2A24A;--gr:#7FD69A;--rd:#FF8A7A;--rd2:#E0645A;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -132,7 +132,7 @@ input[type=date]{color-scheme:dark;cursor:pointer}.optbox .ckrow{display:flex;al
 .cpy{cursor:pointer;font-size:10px;opacity:.65;padding:0 1px}.cpy:hover{opacity:1}
 </style></head>
 <body>
-<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#d9822b">SOXL 실전현황</span> <span class="ver">v28.180</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
+<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#d9822b">SOXL 실전현황</span> <span class="ver">v28.181</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
 <div class="hdr-r"><span id="datadate" class="mono"></span><span id="sync">☁</span><button class="btn sm" data-act="cloud" title="이 기기의 설정·프리셋·실전·최적화 기록을 클라우드에 올려요. 다른 기기는 새로고침하면 받아요">☁ 전체 저장</button></div></header>
 <main id="app"></main>
 <script type="text/plain" id="fast-src">// ===== 최적화용 경량 엔진 (Web Worker) — 사이트 엔진과 연도별 수익률·MDD 동일 =====
@@ -2239,7 +2239,7 @@ function fastOnMessage(msg) {
 }
 
 // ===== 앱 공통: 상태·저장·입력·유틸 =====
-const APP_VER = 'v28.180';
+const APP_VER = 'v28.181';
 const ED = 'LIVE'; // 'BEST' = SOXL추천판
 const LS_KEY = TK === 'SOXL' ? 'tlab_state_v1' : 'tlab_' + TK.toLowerCase() + '_state_v1';
 const SUPABASE_URL = 'https://geknetdxopjpyuhpmyyp.supabase.co';
@@ -3023,9 +3023,9 @@ function parseSheetRows(txt) { // 구글 시트 5칸(날짜·시가·고가·저
   const DRE = /(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})/; const out = [];
   String(txt || '').split(/\r?\n/).forEach(line => { if (!line.trim()) return; const cells = line.includes('\t') ? line.split('\t') : null; const head = cells ? cells[0] : line; let d = null;
     const m = head.match(DRE); if (m) d = String(+m[1] % 100).padStart(2, '0') + m[2].padStart(2, '0') + m[3].padStart(2, '0');
-    else { const u = head.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (u) d = String(+u[3] % 100).padStart(2, '0') + u[1].padStart(2, '0') + u[2].padStart(2, '0'); }
+    else { const y2 = head.trim().match(/^(\d{2})\s*[\/.-]\s*(\d{1,2})\s*[\/.-]\s*(\d{1,2})(?!\d)/); const u = head.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (u) d = String(+u[3] % 100).padStart(2, '0') + u[1].padStart(2, '0') + u[2].padStart(2, '0'); else if (y2) d = y2[1] + y2[2].padStart(2, '0') + y2[3].padStart(2, '0'); } // v28.181: 26/12/23 (연/월/일 2자리)
     const rest = cells ? cells.slice(1) : line.replace(DRE, '').replace(/^[^\s]*/, '').replace(/(오전|오후|AM|PM)?\s*\d{1,2}:\d{2}(:\d{2})?/i, '').trim().split(/[\s;]+/);
-    const v = rest.map(parseNum).filter(x => isFinite(x)); if (!d || v.length < 4) { out.push({ err: line.trim() }); return; } out.push({ d, o: v[0], h: v[1], l: v[2], c: v[3] }); });
+    const v = rest.map(x => String(x).trim()).filter(x => x && !/%$/.test(x)).map(parseNum).filter(x => isFinite(x)); if (!d || v.length < 4) { out.push({ err: line.trim() }); return; } out.push({ d, o: v[0], h: v[1], l: v[2], c: v[3] }); });
   return out; }
 function spPrev(el) { const t = el.id.slice(3), box = document.getElementById('spv-' + t); if (!box) return; const rs = parseSheetRows(el.value); const base = BASE[BASE.length - 1][0];
   box.innerHTML = rs.map(r => r.err ? '<span class="neg">형식 확인</span>' : `<span class="${r.d <= base ? 'neg' : ''}">${ymdFmt(r.d, true)} 종 ${nfmt(r.c)} · 시 ${nfmt(r.o)} · 고 ${nfmt(r.h)} · 저 ${nfmt(r.l)}${r.d <= base ? ' (내장됨)' : ''}</span>`).join('<br>'); }
