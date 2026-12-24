@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>트레이딩 랩 SOXL추천 v28.190</title>
+<title>트레이딩 랩 SOXL추천 v28.191</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>:root{--bg:#0A1428;--p1:#0E1A33;--p2:#13223F;--p3:#16264A;--ln:#24365C;--ln2:#1A2A4A;--bd:#2F4675;--tx:#E8EEF8;--t2:#B7C4DC;--t3:#9AABC9;--t4:#5E7299;--ac:#5AA9FF;--ac2:#7CC4FF;--acb:#1B3A70;--or:#F2A24A;--gr:#7FD69A;--rd:#FF8A7A;--rd2:#E0645A;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -132,7 +132,7 @@ input[type=date]{color-scheme:dark;cursor:pointer}.optbox .ckrow{display:flex;al
 .cpy{cursor:pointer;font-size:10px;opacity:.65;padding:0 1px}.cpy:hover{opacity:1}
 </style></head>
 <body>
-<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#7a4fb5">SOXL추천</span> <span class="ver">v28.190</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
+<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#7a4fb5">SOXL추천</span> <span class="ver">v28.191</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
 <div class="hdr-r"><span id="datadate" class="mono"></span><span id="sync">☁</span><button class="btn sm" data-act="cloud" title="이 기기의 설정·프리셋·실전·최적화 기록을 클라우드에 올려요. 다른 기기는 새로고침하면 받아요">☁ 전체 저장</button></div></header>
 <main id="app"></main>
 <script type="text/plain" id="fast-src">// ===== 최적화용 경량 엔진 (Web Worker) — 사이트 엔진과 연도별 수익률·MDD 동일 =====
@@ -2305,7 +2305,7 @@ function fastOnMessage(msg) {
 }
 
 // ===== 앱 공통: 상태·저장·입력·유틸 =====
-const APP_VER = 'v28.190';
+const APP_VER = 'v28.191';
 const ED = 'BEST'; // 'BEST' = SOXL추천판
 const LS_KEY = ED === 'BEST' ? 'tlab_best2_state_v1' : TK === 'SOXL' ? 'tlab_state_v1' : 'tlab_' + TK.toLowerCase() + '_state_v1';
 const SUPABASE_URL = 'https://geknetdxopjpyuhpmyyp.supabase.co';
@@ -2446,12 +2446,26 @@ function initInputs() {
 
 // ===== 간단 SVG 차트 =====
 function CW(frac) { const w = Math.min(document.documentElement.clientWidth || window.innerWidth, 1500); const side = w > 900 ? (ST.page === 'opt' ? 346 : (ST.page === 'bt' || ST.page === 'bt2' || ST.page === 'bt0' || ST.page === 'bt24' || ST.page === 'bt11' || ST.page === 'bt4' || ST.page === 'bt5' || ST.page === 'bt6' || ST.page === 'bt7' || ST.page === 'bt8') ? 426 : 0) : 0; const main = w - (w > 900 ? 40 : 28) - side; return Math.max(260, Math.round(main * (frac || 1))); }
+
+// v28.191: 그래프에 마우스(손가락) 올리면 그 날짜 값 표시 — o.hk(묶음 이름)이 같은 그래프끼리 세로선 같이 움직임
+const _HV = {};
+function hvSet(k, d) { _HV[k] = d; }
+(function () { let tip = null; const hide = () => { if (tip) tip.style.display = 'none'; document.querySelectorAll('svg[data-hk] .hvl').forEach(l => l.setAttribute('visibility', 'hidden')); };
+  const move = e => { const sv = e.target.closest && e.target.closest('svg[data-hk]'); if (!sv) { hide(); return; } const k = sv.dataset.hk, D = _HV[k]; if (!D) return;
+    const pt = e.touches ? e.touches[0] : e, r = sv.getBoundingClientRect(), W = +sv.dataset.w, L = +sv.dataset.l, R = +sv.dataset.r, xm = +sv.dataset.xm;
+    const vx = (pt.clientX - r.left) / r.width * W; let i = Math.round((vx - L) / (W - L - R) * xm); i = Math.max(0, Math.min(D.dates.length - 1, i));
+    document.querySelectorAll('svg[data-hk="' + k + '"]').forEach(s2 => { const l = s2.querySelector('.hvl'); if (!l) return; const W2 = +s2.dataset.w, L2 = +s2.dataset.l, R2 = +s2.dataset.r, xm2 = +s2.dataset.xm, x = L2 + (W2 - L2 - R2) * i / (xm2 || 1); l.setAttribute('x1', x); l.setAttribute('x2', x); l.setAttribute('visibility', 'visible'); });
+    if (!tip) { tip = document.createElement('div'); tip.style.cssText = 'position:fixed;z-index:9999;pointer-events:none;background:rgba(10,20,40,.95);border:1px solid #2a3a55;border-radius:6px;padding:4px 7px;font-size:11px;line-height:1.45;color:#dfe8f7;white-space:nowrap'; document.body.appendChild(tip); }
+    tip.innerHTML = '<b>' + ymdFmt(D.dates[i]) + '</b>' + D.rows.map(([nm, col, arr, f]) => '<br><span style="color:' + col + '">●</span> ' + nm + ' <b>' + (arr[i] == null ? '—' : f(arr[i])) + '</b>').join('');
+    tip.style.display = 'block'; const tw = tip.offsetWidth; let x = pt.clientX + 14; if (x + tw > window.innerWidth - 6) x = pt.clientX - tw - 14; tip.style.left = x + 'px'; tip.style.top = Math.max(4, pt.clientY - 10) + 'px'; };
+  document.addEventListener('mousemove', move, { passive: true }); document.addEventListener('touchstart', move, { passive: true }); document.addEventListener('touchmove', e => { if (e.target.closest && e.target.closest('svg[data-hk]')) move(e); }, { passive: true });
+  document.addEventListener('mouseleave', hide); document.addEventListener('scroll', hide, { passive: true, capture: true }); })();
 function lineChart(o) { // o:{w,h,series:[{pts:[[x,y]],color,dash,fill}],ymin,ymax,ylab:fn,xlab:[[x,label]],zero}
   const W = o.w || CW(), H = o.h || 140, L = 42, R = 6, T = 6, B = 16;
   let ymin = o.ymin, ymax = o.ymax; if (ymin == null || ymax == null) { let a = Infinity, b = -Infinity; o.series.forEach(s => s.pts.forEach(p => { if (p[1] < a) a = p[1]; if (p[1] > b) b = p[1]; })); if (ymin == null) ymin = a; if (ymax == null) ymax = b; }
   if (ymax === ymin) ymax = ymin + 1; let xmax = 0; o.series.forEach(s => { if (s.pts.length) xmax = Math.max(xmax, s.pts[s.pts.length - 1][0]); }); if (!xmax) xmax = 1;
   const X = x => L + (W - L - R) * x / xmax, Y = y => T + (H - T - B) * (1 - (y - ymin) / (ymax - ymin));
-  let g = `<svg class="svgc" viewBox="0 0 ${W} ${H}" width="100%" preserveAspectRatio="none" style="display:block;height:${H}px;max-width:${W}px">`;
+  let g = `<svg class="svgc" viewBox="0 0 ${W} ${H}" width="100%" preserveAspectRatio="none" style="display:block;height:${H}px;max-width:${W}px"${o.hk ? ` data-hk="${o.hk}" data-w="${W}" data-l="${L}" data-r="${R}" data-xm="${xmax}"` : ''}>`;
   const ticks = 4; for (let i = 0; i <= ticks; i++) { const v = ymin + (ymax - ymin) * i / ticks; g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1A2A4A"/><text x="${L - 4}" y="${Y(v) + 3}" text-anchor="end">${o.ylab ? o.ylab(v) : v.toFixed(0)}</text>`; }
   (o.xlab || []).forEach(([x, t]) => { g += `<text x="${X(x)}" y="${H - 3}" text-anchor="middle">${t}</text>`; });
   o.series.forEach(s => { if (!s.pts.length) return; const d = s.pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('');
@@ -2461,6 +2475,7 @@ function lineChart(o) { // o:{w,h,series:[{pts:[[x,y]],color,dash,fill}],ymin,ym
   (o.marks || []).forEach(m => { if (m.dn) { const x = X(m.x), y = Y(m.y) - (m.off || 6); g += `<path d="M${x.toFixed(1)} ${y.toFixed(1)}l-5 -9h10z" fill="${m.color}" stroke="#0A1428" stroke-width="0.8"><title>${esc(m.title || '')}</title></path>`; return; }
     if (m.tri) { const x = X(m.x), y = Y(m.y) + (m.off || 6); g += `<path d="M${x.toFixed(1)} ${y.toFixed(1)}l-5 9h10z" fill="${m.color}" stroke="#0A1428" stroke-width="0.8"><title>${esc(m.title || '')}</title></path>`; return; }
     g += `<circle cx="${X(m.x)}" cy="${Y(m.y)}" r="3" fill="${m.color}"/><text x="${X(m.x) + 4}" y="${Y(m.y) + (m.dy || -4)}" style="fill:${m.color}">${esc(m.t)}</text>`; });
+  if (o.hk) g += `<line class="hvl" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="#dfe8f7" stroke-opacity="0.55" stroke-width="1" visibility="hidden" vector-effect="non-scaling-stroke"/><rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/>`;
   return g + '</svg>';
 }
 function barChart(o) { // o:{items:[{label,v,color,op}],h}
@@ -2879,9 +2894,9 @@ function btYearModal(y) {
   const html = `<div class="mbox" style="width:${W + 26}px"><div class="row" style="margin-bottom:6px"><h3 style="margin:0">${yTitle(y)} 상세 <span class="small muted">${esc(set.name)} · 자본 ${money(cap)} · ${ymdFmt(ds[0].ymd)} ~ ${ymdFmt(ds[ds.length - 1].ymd)}</span></h3><span class="sp" style="flex:1"></span><button class="btn sm" data-act="ym-close">닫기 ✕</button></div>
     <div class="kpis k8" style="margin-bottom:6px">${kp('연말 자산', money(cap * ds[ds.length - 1].v))}${kp('수익률', pct(Yr.ret), cls(Yr.ret))}${kp('MDD', pct(Yr.mdd), 'neg')}${kp('최고 수익률', pct(Yr.maxRet) + ' <span class="small dim">' + ymdFmt(Yr.hiY, true) + '</span>', 'pos')}${kp('최저 수익률', pct(Yr.minRet) + ' <span class="small dim">' + ymdFmt(Yr.loY, true) + '</span>', cls(Yr.minRet))}${kp('최소 현금', (Yr.minCash * 100).toFixed(0) + '%')}${kp(TK, pct((DATA[dateIdxMap[ds[ds.length - 1].ymd]][1] / p0 - 1) * 100), cls(DATA[dateIdxMap[ds[ds.length - 1].ymd]][1] - p0))}${kp('거래일', ds.length + '일')}</div>
     <div class="small muted">연초 대비 수익률 <span style="color:#5AA9FF">━ 전략</span> · <span style="color:#8a9bc0">┅ ${TK} 주가</span></div>
-    ${lineChart({ w: W, h: 190, series: [{ pts: px, color: '#5E7299', dash: '4 3', wd: 1 }, { pts: asset, color: '#5AA9FF', fill: 'rgba(90,169,255,.08)', base: 0 }], xlab: xl, ylab: v => pc0(v), zero: true, marks: [{ x: hi, y: hv, color: '#86E0A4', t: pct(hv), dy: -6 }, { x: lo, y: lv, color: '#FF8A7A', t: pct(lv), dy: 12 }] })}
-    <div class="small muted">낙폭 (최저 ${pct(wv)})</div>${lineChart({ w: W, h: 95, series: [{ pts: dd, color: '#E0645A', fill: 'rgba(224,100,90,.18)' }], ymax: 0, xlab: xl, ylab: v => pc0(v), marks: [{ x: wi, y: wv, color: '#FF8A7A', t: pct(wv), dy: 10 }] })}
-    <div class="small muted">현금 비중 (최소 ${(Yr.minCash * 100).toFixed(0)}%)</div>${lineChart({ w: W, h: 85, series: [{ pts: cash, color: '#7CC4FF', fill: 'rgba(90,169,255,.15)' }], ymin: 0, ymax: 100, xlab: xl, ylab: v => v.toFixed(0) + '%' })}
+    ${(hvSet('ym', { dates: ds.map(d => d.ymd), rows: [['전략', '#5AA9FF', asset.map(p => p[1]), v => pct(v) + ' · ' + money(cap * (1 + v / 100))], [TK + ' 주가', '#8a9bc0', px.map(p => p[1]), v => pct(v)], ['낙폭', '#E0645A', dd.map(p => p[1]), v => pct(v)], ['현금', '#7CC4FF', cash.map(p => p[1]), v => v.toFixed(0) + '%']] }), '')}${lineChart({ hk: 'ym', w: W, h: 190, series: [{ pts: px, color: '#5E7299', dash: '4 3', wd: 1 }, { pts: asset, color: '#5AA9FF', fill: 'rgba(90,169,255,.08)', base: 0 }], xlab: xl, ylab: v => pc0(v), zero: true, marks: [{ x: hi, y: hv, color: '#86E0A4', t: pct(hv), dy: -6 }, { x: lo, y: lv, color: '#FF8A7A', t: pct(lv), dy: 12 }] })}
+    <div class="small muted">낙폭 (최저 ${pct(wv)})</div>${lineChart({ hk: 'ym', w: W, h: 95, series: [{ pts: dd, color: '#E0645A', fill: 'rgba(224,100,90,.18)' }], ymax: 0, xlab: xl, ylab: v => pc0(v), marks: [{ x: wi, y: wv, color: '#FF8A7A', t: pct(wv), dy: 10 }] })}
+    <div class="small muted">현금 비중 (최소 ${(Yr.minCash * 100).toFixed(0)}%)</div>${lineChart({ hk: 'ym', w: W, h: 85, series: [{ pts: cash, color: '#7CC4FF', fill: 'rgba(90,169,255,.15)' }], ymin: 0, ymax: 100, xlab: xl, ylab: v => v.toFixed(0) + '%' })}
     <div class="grid" style="grid-template-columns:${two ? 'minmax(0,1fr) minmax(0,1.4fr)' : 'minmax(0,1fr)'};gap:8px;margin-top:6px"><div><div class="small muted">매매법별 (단독 결과)</div><table class="t"><tr><th class="l">매매법</th><th>비중</th><th>수익</th><th>MDD</th></tr>${R.res.map(x => { const a = x.r.yearly[y]; return `<tr><td class="l tx">${esc(slotName(x.slot))}</td><td>${+(+x.slot.w).toFixed(1)}%</td><td class="${a ? cls(a.ret) : ''}">${a ? pct(a.ret) : '—'}</td><td class="neg">${a ? pct(a.mdd) : '—'}</td></tr>`; }).join('')}</table></div>
     <div><div class="small muted">날짜별</div><div class="tw" style="max-height:260px;overflow-y:auto"><table class="t"><tr><th class="l">날짜</th><th>${TK}</th><th>총자산</th><th>현금</th><th>현금% (투자)</th><th>수익률</th><th>낙폭</th></tr>${rows.slice().reverse().map(d => `<tr><td class="l">${ymdFmt(d.ymd)}</td><td>${nfmt(DATA[dateIdxMap[d.ymd]][1])}</td><td>${money(cap * d.v)}</td><td>${money(cap * d.v * d.cash)}</td><td class="muted">${(d.cash * 100).toFixed(0)}% <span class="acc">(${(100 - d.cash * 100).toFixed(0)}%)</span></td><td class="${cls(d.v - 1)}">${pct((d.v - 1) * 100)}</td><td class="${d.dd < 0 ? 'neg' : 'dim'}">${pct(d.dd)}</td></tr>`).join('')}</table></div></div></div></div>`;
   closeYearModal(); const ov = document.createElement('div'); ov.id = 'ymodal'; ov.className = 'mover'; ov.innerHTML = html; ov.addEventListener('click', e => { if (e.target === ov) closeYearModal(); }); document.body.appendChild(ov);
