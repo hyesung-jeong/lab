@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>트레이딩 랩 주가 데이터 v28.185</title>
+<title>트레이딩 랩 주가 데이터 v28.186</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>:root{--bg:#0A1428;--p1:#0E1A33;--p2:#13223F;--p3:#16264A;--ln:#24365C;--ln2:#1A2A4A;--bd:#2F4675;--tx:#E8EEF8;--t2:#B7C4DC;--t3:#9AABC9;--t4:#5E7299;--ac:#5AA9FF;--ac2:#7CC4FF;--acb:#1B3A70;--or:#F2A24A;--gr:#7FD69A;--rd:#FF8A7A;--rd2:#E0645A;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -132,7 +132,7 @@ input[type=date]{color-scheme:dark;cursor:pointer}.optbox .ckrow{display:flex;al
 .cpy{cursor:pointer;font-size:10px;opacity:.65;padding:0 1px}.cpy:hover{opacity:1}
 </style></head>
 <body>
-<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#d9822b">주가 데이터</span> <span class="ver">v28.185</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
+<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#d9822b">주가 데이터</span> <span class="ver">v28.186</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
 <div class="hdr-r"><span id="datadate" class="mono"></span><span id="sync">☁</span><button class="btn sm" data-act="cloud" title="이 기기의 설정·프리셋·실전·최적화 기록을 클라우드에 올려요. 다른 기기는 새로고침하면 받아요">☁ 전체 저장</button></div></header>
 <main id="app"></main>
 <script type="text/plain" id="fast-src">// ===== 최적화용 경량 엔진 (Web Worker) — 사이트 엔진과 연도별 수익률·MDD 동일 =====
@@ -2239,7 +2239,7 @@ function fastOnMessage(msg) {
 }
 
 // ===== 앱 공통: 상태·저장·입력·유틸 =====
-const APP_VER = 'v28.185';
+const APP_VER = 'v28.186';
 const ED = 'PRICE'; // 'BEST' = SOXL추천판
 const LS_KEY = TK === 'SOXL' ? 'tlab_state_v1' : 'tlab_' + TK.toLowerCase() + '_state_v1';
 const SUPABASE_URL = 'https://geknetdxopjpyuhpmyyp.supabase.co';
@@ -2337,9 +2337,9 @@ function autoPush() { if (!_initDone || Date.now() - _uAt > 4000) return; clearT
 function grpOf(S, k) { return S.btSwap === k ? S.bt : S[k]; } // v28.90: 클라우드 최신본을 불러올 때 이 기기에만 있는 실전 탭·백테스트0- 조합은 지키기
 function cloudKeep(L, c) { const lb = grpOf(L, 'bt24'); return { newer: (L.savedAt || 0) > (c.savedAt || 0), live: JSON.parse(JSON.stringify(L.live || { cur: null, tabs: [] })), b24: lb ? JSON.parse(JSON.stringify(lb)) : null }; }
 function cloudMerge(k) { let n = 0; if (!ST.live || !ST.live.tabs) ST.live = { cur: null, tabs: [] }; const T = ST.live.tabs;
-  (k.live.tabs || []).forEach(t => { const i = T.findIndex(x => x.id === t.id); if (i < 0) { T.push(t); n++; } else if (k.newer) T[i] = t; }); if (k.newer && k.live.cur && T.some(x => x.id === k.live.cur)) ST.live.cur = k.live.cur;
+  const dl = new Set(ST.live.del || []); (k.live.tabs || []).forEach(t => { if (dl.has(t.id)) return; const i = T.findIndex(x => x.id === t.id); if (i < 0) { T.push(t); n++; } }); if (k.live.cur && T.some(x => x.id === k.live.cur)) ST.live.cur = k.live.cur; // v28.186: 같은 탭은 클라우드(최신 저장본) 우선 · 다른 기기에서 지운 탭은 되살리지 않음
   if (k.b24 && (k.b24.sets || []).length) { let g = grpOf(ST, 'bt24'); if (!g) { ST.bt24 = { cur: k.b24.cur, sets: [] }; g = ST.bt24; } if (!g.sets) g.sets = [];
-    k.b24.sets.forEach(s => { const i = g.sets.findIndex(x => x.id === s.id); if (i < 0) { g.sets.push(s); n++; } else if (k.newer) g.sets[i] = s; }); if (k.newer && k.b24.cur && g.sets.some(x => x.id === k.b24.cur)) g.cur = k.b24.cur; }
+    const gd = new Set(g.del || []); k.b24.sets.forEach(s => { if (gd.has(s.id)) return; const i = g.sets.findIndex(x => x.id === s.id); if (i < 0) { g.sets.push(s); n++; } }); if (k.b24.cur && g.sets.some(x => x.id === k.b24.cur)) g.cur = k.b24.cur; }
   if (n) setTimeout(() => toast(`클라우드 최신본을 불러오면서 이 기기에만 있던 실전 탭·백테스트0- 조합 ${n}개를 지켰어요 — '전체 저장'을 누르면 다른 기기에도 반영돼요`), 800); return n; }
 async function cloudInit() {
   try { const c = await cloudGet(CLOUD_ID);
@@ -4129,7 +4129,7 @@ document.addEventListener('click', async e => {
     case 'set-mark': if (!confirm(`지금 '${set.name}' 상태를 '원래대로' 기준으로 저장할까요?`)) return; set.orig = clone(set.slots); saveLocal(); toast('기준 저장 완료'); render(); return;
     case 'set-copy': { const s = clone(set); s.id = uid('bt'); s.name = set.name + ' 복사'; s.slots.forEach(x => x.id = uid('s')); s.orig = clone(s.slots); ST.bt.sets.push(s); ST.bt.cur = s.id; BT.R = null; saveLocal(); render(); return; }
     case 'set-ren': { const nm = prompt('설정 이름', set.name); if (!nm) return; set.name = nm; saveLocal(); render(); return; }
-    case 'set-del': if (ST.bt.sets.length <= 1) return toast('마지막 설정은 지울 수 없어요'); if (!confirm(`'${set.name}' 설정을 삭제할까요?`)) return; ST.bt.sets = ST.bt.sets.filter(s => s !== set); ST.bt.cur = ST.bt.sets[0].id; BT.R = null; saveLocal(); render(); return;
+    case 'set-del': if (ST.bt.sets.length <= 1) return toast('마지막 설정은 지울 수 없어요'); if (!confirm(`'${set.name}' 설정을 삭제할까요?`)) return; ST.bt.del = (ST.bt.del || []).concat(set.id).slice(-300); ST.bt.sets = ST.bt.sets.filter(s => s !== set); ST.bt.cur = ST.bt.sets[0].id; BT.R = null; saveLocal(); render(); return;
     case 'b0x-open': B0X.open = B0X.open === b.dataset.m ? null : b.dataset.m; render(); return;
     case 'b0x-live': b0Live(); return;
     case 'set-half': { const st = curSet(); st.half = !st.half ? 1 : 0; BT.R = null; BT.selY = null; saveLocal(); render(); return; }
@@ -4167,7 +4167,7 @@ document.addEventListener('click', async e => {
     case 'go-live': ST.live.cur = id; if (TK === 'SOXL' && ED !== 'LIVE') { saveNow(); try { localStorage.setItem('lab_tk', 'LIVE'); } catch (e) { } location.href = (!ED ? '' : '../') + 'live/'; return; } ST.page = 'live'; saveLocal(); render(); return;
     case 'live-add': { const nm = prompt('새 실전 이름', '실전 ' + (ST.live.tabs.length + 1)); if (!nm) return; newLiveTab(nm); render(); return; }
     case 'live-ren': { const t = curLive(); const nm = prompt('실전 이름', t.name); if (!nm) return; t.name = nm; saveLocal(); render(); return; }
-    case 'live-del': { const t = curLive(); if (!confirm(`'${t.name}' 실전 탭을 삭제할까요?`)) return; ST.live.tabs = ST.live.tabs.filter(x => x !== t); ST.live.cur = ST.live.tabs[0] && ST.live.tabs[0].id; saveLocal(); render(); return; }
+    case 'live-del': { const t = curLive(); if (!confirm(`'${t.name}' 실전 탭을 삭제할까요?`)) return; ST.live.del = (ST.live.del || []).concat(t.id).slice(-200); ST.live.tabs = ST.live.tabs.filter(x => x !== t); ST.live.cur = ST.live.tabs[0] && ST.live.tabs[0].id; saveLocal(); render(); return; }
     case 'live-import': liveImport(true); return;
     case 'live-save0': { const t = curLive(); if (!t || !t.slots.length) return toast('저장할 매매법이 없어요'); const g = btGroup(TK === 'TQQQ' ? 'bt' : 'bt0'); const nm = prompt((TK === 'TQQQ' ? '백테스트1' : '백테스트0') + '에 저장할 이름', t.from || t.name); if (!nm) return;
       const ex = g.sets.find(s => s.name === nm); if (ex && !confirm(`백테스트0에 '${nm}'이 이미 있어요. 덮어쓸까요?`)) return;
