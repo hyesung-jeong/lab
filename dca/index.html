@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>try{localStorage.setItem('lab_tk','TQQQ')}catch(e){}</script>
-<title>트레이딩 랩 적립 v28.187</title>
+<title>트레이딩 랩 적립 v28.188</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>:root{--bg:#0A1428;--p1:#0E1A33;--p2:#13223F;--p3:#16264A;--ln:#24365C;--ln2:#1A2A4A;--bd:#2F4675;--tx:#E8EEF8;--t2:#B7C4DC;--t3:#9AABC9;--t4:#5E7299;--ac:#5AA9FF;--ac2:#7CC4FF;--acb:#1B3A70;--or:#F2A24A;--gr:#7FD69A;--rd:#FF8A7A;--rd2:#E0645A;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -65,7 +65,7 @@ table.t{width:100%;border-collapse:collapse}
 .kpi .s{font-size:10px;color:var(--t4)}
 .kpi .s2{font:600 12px var(--mono);color:var(--t3);display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:1px}.kpi .s2 b{color:#E8EEF8;font-weight:700}.kpi .s2 b.acc{color:var(--ac2)}
 .tabs{display:flex;gap:3px;flex-wrap:wrap;align-items:center}
-[data-act=set-pick],[data-act=live-pick]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none}.tab.dragging{opacity:.45;outline:2px dashed var(--ac,#5AA9FF)}body.dragmode{cursor:grabbing}
+[data-act=set-pick],[data-act=live-pick]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none}.tab.dragging,.slot.dragging{opacity:.45;outline:2px dashed var(--ac,#5AA9FF)}.dragh{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;color:var(--t3);font-size:15px;line-height:1;padding:0 4px 0 0}body.dragmode{cursor:grabbing}
 .tab{min-height:24px;padding:0 9px;border-radius:999px;border:1px solid var(--bd);background:var(--p1);color:var(--t2);font-size:12px;cursor:pointer;font-weight:600}
 .tab.on{background:var(--acb);border-color:var(--ac);color:#fff}
 .slot{border:1px solid var(--ln);border-radius:7px;background:var(--p2);padding:4px 6px;display:flex;flex-direction:column;gap:3px}
@@ -132,7 +132,7 @@ input[type=date]{color-scheme:dark;cursor:pointer}.optbox .ckrow{display:flex;al
 .cpy{cursor:pointer;font-size:10px;opacity:.65;padding:0 1px}.cpy:hover{opacity:1}
 </style></head>
 <body>
-<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#d9822b">적립</span> <span class="ver">v28.187</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
+<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#d9822b">적립</span> <span class="ver">v28.188</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
 <div class="hdr-r"><span id="datadate" class="mono"></span><span id="sync">☁</span><button class="btn sm" data-act="cloud" title="이 기기의 설정·프리셋·실전·최적화 기록을 클라우드에 올려요. 다른 기기는 새로고침하면 받아요">☁ 전체 저장</button></div></header>
 <main id="app"></main>
 <script type="text/plain" id="fast-src">// ===== 최적화용 경량 엔진 (Web Worker) — 사이트 엔진과 연도별 수익률·MDD 동일 =====
@@ -2220,7 +2220,7 @@ function fastOnMessage(msg) {
 }
 
 // ===== 앱 공통: 상태·저장·입력·유틸 =====
-const APP_VER = 'v28.187';
+const APP_VER = 'v28.188';
 const ED = 'DCA'; // 'BEST' = SOXL추천판
 const LS_KEY = TK === 'SOXL' ? 'tlab_state_v1' : 'tlab_' + TK.toLowerCase() + '_state_v1';
 const SUPABASE_URL = 'https://geknetdxopjpyuhpmyyp.supabase.co';
@@ -2525,17 +2525,19 @@ function oc(a, b) { return (a.ord ?? 1e9) - (b.ord ?? 1e9); } // v28.178: 끌어
 (function () { let D = null, lpT = 0, justAt = 0;
   const ACTS = ['set-pick', 'live-pick'];
   const start = (b, e) => { D.on = true; D.b.classList.add('dragging'); document.body.classList.add('dragmode'); if (navigator.vibrate && e.pointerType === 'touch') try { navigator.vibrate(15); } catch (x) { } };
-  document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('button[data-act]'); if (!b || !ACTS.includes(b.dataset.act) || e.button > 0) return;
+  document.addEventListener('pointerdown', e => { const hd = e.target.closest && e.target.closest('.dragh'); if (hd && e.button <= 0) { const el = hd.closest('.slot'); if (el) { e.preventDefault(); D = { b: el, act: 'slot', kind: hd.dataset.kind, box: el.parentNode, x: e.clientX, y: e.clientY, on: false, touch: false }; start(el, e); } return; } // v28.188: 매매법 카드 ⠿ 손잡이
+    const b = e.target.closest && e.target.closest('button[data-act]'); if (!b || !ACTS.includes(b.dataset.act) || e.button > 0) return;
     D = { b, act: b.dataset.act, box: b.parentNode, x: e.clientX, y: e.clientY, on: false, touch: e.pointerType !== 'mouse' };
     if (D.touch) { clearTimeout(lpT); lpT = setTimeout(() => { if (D && !D.on) start(D.b, e); }, 300); } }, true);
   document.addEventListener('pointermove', e => { if (!D) return; const dx = e.clientX - D.x, dy = e.clientY - D.y;
     if (!D.on) { if (D.touch) { if (Math.hypot(dx, dy) > 12) { clearTimeout(lpT); D = null; } return; } if (Math.hypot(dx, dy) < 6) return; start(D.b, e); }
-    e.preventDefault(); const el = document.elementFromPoint(e.clientX, e.clientY); const o = el && el.closest && el.closest('button[data-act="' + D.act + '"]');
+    e.preventDefault(); const el = document.elementFromPoint(e.clientX, e.clientY); if (D.act === 'slot') { const o = el && el.closest && el.closest('.slot[data-sid]'); if (!o || o === D.b || o.parentNode !== D.box) return; const r = o.getBoundingClientRect(); D.box.insertBefore(D.b, e.clientY > r.top + r.height / 2 ? o.nextSibling : o); return; } const o = el && el.closest && el.closest('button[data-act="' + D.act + '"]');
     if (!o || o === D.b || o.parentNode !== D.box) return; const r = o.getBoundingClientRect(); const after = e.clientX > r.left + r.width / 2;
     D.box.insertBefore(D.b, after ? o.nextSibling : o); }, { passive: false });
   document.addEventListener('touchmove', e => { if (D && D.on) e.preventDefault(); }, { passive: false });
   document.addEventListener('contextmenu', e => { if (D) e.preventDefault(); });
   const end = () => { clearTimeout(lpT); if (!D) return; const d = D; D = null; if (!d.on) return; d.b.classList.remove('dragging'); document.body.classList.remove('dragmode'); justAt = Date.now();
+    if (d.act === 'slot') { const ids = Array.from(d.box.querySelectorAll('.slot[data-sid]')).map(x => x.dataset.sid); const own = d.kind === 'live' ? curLive() : (ST.bt.sets || []).find(x => x.id === ST.bt.cur); if (own && own.slots) { const m = new Map(own.slots.map(z => [z.id, z])); const ns = ids.map(id => m.get(id)).filter(Boolean); own.slots.forEach(z => { if (!ids.includes(z.id)) ns.push(z); }); own.slots = ns; } if (typeof LIVE !== 'undefined') LIVE.cache = {}; if (typeof BT !== 'undefined') BT.R = null; _uAt = Date.now(); saveLocal(); if (typeof render === 'function') render(); return; }
     const ids = Array.from(d.box.querySelectorAll('button[data-act="' + d.act + '"]')).map(x => x.dataset.id);
     if (d.act === 'set-pick') { const g = ST.bt; ids.forEach((id, i) => { const s = (g.sets || []).find(x => x.id === id); if (s) s.ord = i; }); const S = g.sets || [], pos = S.map((x, i) => ids.includes(x.id) ? i : -1).filter(i => i >= 0), byId = new Map(S.map(x => [x.id, x])); ids.filter(id => byId.has(id)).forEach((id, k) => { S[pos[k]] = byId.get(id); }); }
     else { const T = ST.live.tabs, m = new Map(T.map(t => [t.id, t])); const nt = ids.map(id => m.get(id)).filter(Boolean); T.forEach(t => { if (!ids.includes(t.id)) nt.push(t); }); ST.live.tabs = nt; }
@@ -2652,9 +2654,9 @@ function slotOptRow(s) { // v28.73: 파라미터를 안 열어도 매매 옵션�
 function slotList(slots, kind) {
   const on = slots.filter(s => !s.off), lk = on.find(s => s.type === 'cash' && s.lock), effOn = effSlots(on), eff = slots.map(s => s.off ? Object.assign({}, s, { w: 0 }) : effOn[on.indexOf(s)]);
   const ws = effOn.reduce((a, s) => a + (+s.w || 0), 0);
-  let h = slots.map((s, i) => s.type === 'cash' ? `<div class="slot" style="${s.off ? 'opacity:.45' : ''}"><div class="top"><input type="checkbox" data-act="slot-on" data-id="${s.id}" ${s.off ? '' : 'checked'} title="체크 해제하면 계산에서 빼요 (삭제 안 됨)"><span class="dot" style="background:#9AABC9"></span><span class="chip m-Middle" style="min-height:17px">현금</span><span class="nm flex1">현금</span>
+  let h = slots.map((s, i) => s.type === 'cash' ? `<div class="slot" data-sid="${s.id}" style="${s.off ? 'opacity:.45' : ''}"><div class="top"><span class="dragh" data-dragslot="${s.id}" data-kind="${kind}" title="끌어서 순서 바꾸기">⠿</span><input type="checkbox" data-act="slot-on" data-id="${s.id}" ${s.off ? '' : 'checked'} title="체크 해제하면 계산에서 빼요 (삭제 안 됨)"><span class="dot" style="background:#9AABC9"></span><span class="chip m-Middle" style="min-height:17px">현금</span><span class="nm flex1">현금</span>
     <label class="row small" style="gap:3px" title="켜면 현금 %는 그대로 두고, 매매법 비중은 나머지 금액을 비율대로 나눠요"><input type="checkbox" data-act="cash-lock" data-id="${s.id}" ${s.lock ? 'checked' : ''}>고정</label>
-    ${numInput({ v: s.w, step: 1, w: '64px', attrs: `data-slotw="${s.id}" title="비중 %"` })}<span class="small dim">%</span><button class="btn sm" data-act="slot-del" data-id="${s.id}" title="삭제">✕</button></div>${wSlider(s)}<div class="sum">${s.lock ? '고정: 매매법 칸은 나머지 금액을 나누는 비율(합 100), 괄호가 실제 비중 · 현금을 바꾸면 괄호가 바로 바뀜' : '고정 안 함: 매매법 칸·현금 칸 모두 실제 비중 (합 100)'}</div></div>` : `<div class="slot" style="${s.off ? 'opacity:.45' : ''}"><div class="top"><input type="checkbox" data-act="slot-on" data-id="${s.id}" ${s.off ? '' : 'checked'} title="체크 해제하면 계산에서 빼요 (삭제 안 됨)"><span class="dot" style="background:${COLORS[i % COLORS.length]}"></span><span class="chip ${s.type === 'dongpa' ? 'm-safe' : s.type === 'dual' ? 'm-atk' : 'm-Middle'}" style="min-height:17px">${TYPES[s.type]}</span><span class="nm flex1">${esc(slotName(s))}</span>
+    ${numInput({ v: s.w, step: 1, w: '64px', attrs: `data-slotw="${s.id}" title="비중 %"` })}<span class="small dim">%</span><button class="btn sm" data-act="slot-del" data-id="${s.id}" title="삭제">✕</button></div>${wSlider(s)}<div class="sum">${s.lock ? '고정: 매매법 칸은 나머지 금액을 나누는 비율(합 100), 괄호가 실제 비중 · 현금을 바꾸면 괄호가 바로 바뀜' : '고정 안 함: 매매법 칸·현금 칸 모두 실제 비중 (합 100)'}</div></div>` : `<div class="slot" data-sid="${s.id}" style="${s.off ? 'opacity:.45' : ''}"><div class="top"><span class="dragh" data-dragslot="${s.id}" data-kind="${kind}" title="끌어서 순서 바꾸기">⠿</span><input type="checkbox" data-act="slot-on" data-id="${s.id}" ${s.off ? '' : 'checked'} title="체크 해제하면 계산에서 빼요 (삭제 안 됨)"><span class="dot" style="background:${COLORS[i % COLORS.length]}"></span><span class="chip ${s.type === 'dongpa' ? 'm-safe' : s.type === 'dual' ? 'm-atk' : 'm-Middle'}" style="min-height:17px">${TYPES[s.type]}</span><span class="nm flex1">${esc(slotName(s))}</span>
     ${numInput({ v: +(+s.w).toFixed(1), step: 1, w: '64px', attrs: `data-slotw="${s.id}" title="${lk ? '나머지 금액 안에서의 비율' : '전체 대비 비중 %'}"` })}<span class="small dim">${lk ? '비율' : '%'}</span>${lk ? `<span class="small acc" data-effw="${s.id}" style="min-width:66px">(실제 ${+eff[i].w.toFixed(1)}%)</span>` : ''}${kind === 'live' ? `<span class="small" title="실전 자본금 × 실제 비중 = 이 매매법 시작 금액" style="min-width:92px;text-align:right">시작 <b class="acc" data-effamt="${s.id}">${money((+curLive().cap || 0) * (+eff[i].w || 0) / 100)}</b></span>` : ''}
     <button class="btn sm ${s.open ? 'on' : ''}" data-act="toggle-pp" data-id="${s.id}">파라미터</button><button class="btn sm" data-act="slot-del" data-id="${s.id}" title="삭제">✕</button></div>
     ${wSlider(s)}<div class="sum">${esc(presetSummary(s.type, s.p))}</div>${s.open ? paramPanel(s) : slotOptRow(s)}</div>`).join('');
@@ -2828,6 +2830,15 @@ function computeLive(t) {
   if (LIVE.cache[t.id] && LIVE.cache[t.id].key === key) return LIVE.cache[t.id];
   const st = t.start, fy = y => (y >= st ? 1 : 0); const cap = +t.cap || 0; let R; _LIVE_RUN = 1; try { R = computePortfolio(t.slots, cap, fy, end, true, O); } finally { _LIVE_RUN = 0; } // v28.73: 실전은 마지막 날 보유분 매도수수료 빼지 않음(시트와 같음)
   const ds = R.days.filter(d => d.y === 1); const out = { key, R, ds, end, ok: ds.length > 0 };
+  if (!ds.length && st > end && R.res && R.res.length) { // v28.188: 시작일이 마지막 주가 다음 → 아직 거래 전, 빈 상태(전액 현금)로 첫 거래일 주문
+    const threePs = R.res.filter(x => x.slot.type === 'three').map(x => x.P), nm = modesAt(end, threePs), lc = DATA[dateIdxMap[end]][1]; let k3 = 0;
+    Object.assign(out, { ok: true, pre: true, nm, lc, total: cap, ret: 0, mdd: 0, cash: 1, days: 0, peak: cap, peakY: end, hiRet: 0, loRet: 0, loY: end, off: false, tr: null, resetCash: 0 });
+    out.per = R.res.map(x => { const c = x.cap, ox = x, P = ox.P, S = JSON.parse(JSON.stringify(P._cap || {})); let mode, o = null;
+      if (S.th) { S.th.inv = []; S.th.cash = c; S.th.base = c; } if (S.dp) { S.dp.positions = {}; S.dp.cash = c; S.dp.investBase = c; S.dp.posSize = c / (P.nPos || 1); S.dp.periodPnl = 0; S.dp.n = 0; } if (S.du) { S.du.aocc = (S.du.aocc || []).map(() => false); S.du.docc = (S.du.docc || []).map(() => false); S.du.cash = c; }
+      if (x.slot.type === 'dongpa') { mode = nm.dongpa; o = ordersDongpa(P, S, mode); } else if (x.slot.type === 'dual') { mode = nm.dual; o = ordersDual(P, S, mode); } else { mode = nm.three[k3++]; o = ordersThree(P, S, mode, slotTk(x.slot) === 'TQQQ' ? tqAt(end) : lc); }
+      return { x, tk: slotTk(x.slot), av: () => null, value: c, base: c, ret: 0, mdd: 0, hi: 0, lo: 0, mode, o, tl: [] }; });
+    out.tks = Array.from(new Set(out.per.map(p => p.tk))); out.hasTQ = out.tks.includes('TQQQ') && TK === 'SOXL'; out.tqc = out.hasTQ ? tqAt(end) : null;
+    LIVE.cache[t.id] = out; return out; }
   if (ds.length) { const L = ds[ds.length - 1]; out.total = cap * L.v; out.ret = (L.v - 1) * 100; out.mdd = Math.min(...ds.map(d => d.dd)); out.cash = L.cash; out.days = ds.length;
     let pk = 0, pkY = '', lo = Infinity, loY = ''; ds.forEach(d => { if (d.v > pk) { pk = d.v; pkY = d.ymd; } if (d.v < lo) { lo = d.v; loY = d.ymd; } }); out.peak = cap * pk; out.peakY = pkY; out.hiRet = (Math.max(1, pk) - 1) * 100; out.loRet = (Math.min(1, lo) - 1) * 100; out.loY = loY;
     const threePs = R.res.filter(x => x.slot.type === 'three').map(x => x.P); const nm = modesAt(end, threePs); out.nm = nm;
@@ -2894,7 +2905,7 @@ function renderLive() {
       <div class="row" style="align-self:end"><button class="btn" data-act="live-import">다시 가져오기</button><button class="btn" data-act="live-save0" title="지금 이 실전 탭의 매매법·비중·옵션을 백테스트0에 세트로 저장">백테스트0에 저장</button><span class="small muted">현재: ${esc(t.from || '—')} · 기준일 ${ymdFmt(L.end)}</span></div></div>${optsBox(liveOpts(t), 'live', false, false)}</div>`;
   return h + '<div id="lv-res" class="grid">' + liveResHtml(t) + '</div>' + liveSlotsSec(t);
 }
-function liveResHtml(t) { const L = computeLive(t); if (!L.ok) return '<div class="sec">시작일 이후 데이터가 없어요</div>'; let h = ''; const totSh = L.per.reduce((a, p) => a + (p.o ? p.o.shares : 0), 0), totCashS = L.per.reduce((a, p) => a + (p.o ? p.o.cash : 0), 0); const shBy = tk => L.per.reduce((a, p) => a + (p.o && p.tk === tk ? p.o.shares : 0), 0), shS = shBy(TK), shT = L.hasTQ ? shBy('TQQQ') : 0, shTxt = L.hasTQ ? `${TK} ${shS.toLocaleString()}주 · TQQQ ${shT.toLocaleString()}주` : totSh.toLocaleString() + '주';
+function liveResHtml(t) { const L = computeLive(t); if (!L.ok) return '<div class="sec">시작일 이후 데이터가 없어요</div>'; let h = L.pre ? `<div class="sec" style="border-color:var(--ac,#5AA9FF)"><b>시작 전</b> <span class="muted">시작일 ${ymdFmt(t.start)} · 아직 거래가 없어요 — 마지막 종가(${ymdFmt(L.end)} ${nfmt(L.lc)}${L.hasTQ ? ' · TQQQ ' + nfmt(L.tqc) : ''}) 기준 첫 거래일 매수 주문을 보여줘요 (전액 현금에서 시작)</span></div>` : ''; const totSh = L.per.reduce((a, p) => a + (p.o ? p.o.shares : 0), 0), totCashS = L.per.reduce((a, p) => a + (p.o ? p.o.cash : 0), 0); const shBy = tk => L.per.reduce((a, p) => a + (p.o && p.tk === tk ? p.o.shares : 0), 0), shS = shBy(TK), shT = L.hasTQ ? shBy('TQQQ') : 0, shTxt = L.hasTQ ? `${TK} ${shS.toLocaleString()}주 · TQQQ ${shT.toLocaleString()}주` : totSh.toLocaleString() + '주';
   h += `<div class="sec"><div class="kpis k8"><div class="kpi"><div class="k">총자산 <span class="dim">· 원금 ${money(t.cap)}</span></div><div class="v">${money(L.total)}</div><div class="s2"><span>현금 <b>${money(L.total * L.cash)}</b></span><span>평가 <b class="acc">${money(L.total * (1 - L.cash))}</b></span></div></div>
     <div class="kpi"><div class="k">수익률</div><div class="v ${cls(L.ret)}">${pct(L.ret)}</div><div class="s">${money(L.total - t.cap)}</div></div>
     <div class="kpi"><div class="k">최고 수익률</div><div class="v pos">${pct(L.hiRet)}</div><div class="s">${ymdFmt(L.peakY, true)} · ${money(L.peak)}</div></div>
@@ -2915,7 +2926,7 @@ function liveResHtml(t) { const L = computeLive(t); if (!L.ok) return '<div clas
   const NT = (L.hasTQ ? [TK, 'TQQQ'] : [TK]).map(tk => { const ordIn = all.filter(o => o.tk === tk || !L.hasTQ).map(o => ({ side: o.side, type: o.type, price: o.price, qty: o.qty })); return { tk, n: ordIn.length, net: nettingRows(ordIn).reverse(), netO: nettingOrders(ordIn).sort((x, y) => (y.price ?? 1e12) - (x.price ?? 1e12)) }; }); // v28.180: 가격 높은 순(MOC 맨 위)
   const netO = [].concat(...NT.map(x => x.netO));
   const buyAmt = all.filter(o => o.side === 'B').reduce((a, o) => a + o.price * o.qty, 0); const buyBy = tk => all.filter(o => o.side === 'B' && o.tk === tk).reduce((a, o) => a + o.price * o.qty, 0);
-  { // v28.183: 마지막 거래일 체결 결과
+  if (!L.pre) { // v28.183: 마지막 거래일 체결 결과
     const F = []; L.per.forEach((p, i) => (p.tl || []).forEach(e => { if (e.ymd === L.end) F.push(Object.assign({ who: slotName(p.x.slot), ci: i, tk: p.tk }, e)); }));
     F.sort((x, y) => (x.tk === y.tk ? 0 : x.tk === TK ? -1 : 1) || (+y.price || 0) - (+x.price || 0));
     const tks = L.hasTQ ? [TK, 'TQQQ'] : [TK], agg = (tk, act) => { const a = F.filter(e => e.tk === tk && (act === '매수' ? e.act === '매수' : e.act !== '매수')); return { n: a.length, q: a.reduce((t, e) => t + (+e.qty || 0), 0), m: a.reduce((t, e) => t + (+e.price || 0) * (+e.qty || 0), 0) }; };
