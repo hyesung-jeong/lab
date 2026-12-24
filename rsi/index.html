@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>트레이딩 랩 주간RSI v28.182</title>
+<title>트레이딩 랩 주간RSI v28.183</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>:root{--bg:#0A1428;--p1:#0E1A33;--p2:#13223F;--p3:#16264A;--ln:#24365C;--ln2:#1A2A4A;--bd:#2F4675;--tx:#E8EEF8;--t2:#B7C4DC;--t3:#9AABC9;--t4:#5E7299;--ac:#5AA9FF;--ac2:#7CC4FF;--acb:#1B3A70;--or:#F2A24A;--gr:#7FD69A;--rd:#FF8A7A;--rd2:#E0645A;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -132,7 +132,7 @@ input[type=date]{color-scheme:dark;cursor:pointer}.optbox .ckrow{display:flex;al
 .cpy{cursor:pointer;font-size:10px;opacity:.65;padding:0 1px}.cpy:hover{opacity:1}
 </style></head>
 <body>
-<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#d9822b">주간RSI</span> <span class="ver">v28.182</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
+<header><div class="brand"><i></i>트레이딩 랩 <span class="ver" style="background:#d9822b">주간RSI</span> <span class="ver">v28.183</span></div><div class="tksw" id="tksw"></div><nav id="nav"></nav>
 <div class="hdr-r"><span id="datadate" class="mono"></span><span id="sync">☁</span><button class="btn sm" data-act="cloud" title="이 기기의 설정·프리셋·실전·최적화 기록을 클라우드에 올려요. 다른 기기는 새로고침하면 받아요">☁ 전체 저장</button></div></header>
 <main id="app"></main>
 <script type="text/plain" id="fast-src">// ===== 최적화용 경량 엔진 (Web Worker) — 사이트 엔진과 연도별 수익률·MDD 동일 =====
@@ -2239,7 +2239,7 @@ function fastOnMessage(msg) {
 }
 
 // ===== 앱 공통: 상태·저장·입력·유틸 =====
-const APP_VER = 'v28.182';
+const APP_VER = 'v28.183';
 const ED = 'RSI'; // 'BEST' = SOXL추천판
 const LS_KEY = TK === 'SOXL' ? 'tlab_state_v1' : 'tlab_' + TK.toLowerCase() + '_state_v1';
 const SUPABASE_URL = 'https://geknetdxopjpyuhpmyyp.supabase.co';
@@ -2943,6 +2943,14 @@ function liveResHtml(t) { const L = computeLive(t); if (!L.ok) return '<div clas
   const NT = (L.hasTQ ? [TK, 'TQQQ'] : [TK]).map(tk => { const ordIn = all.filter(o => o.tk === tk || !L.hasTQ).map(o => ({ side: o.side, type: o.type, price: o.price, qty: o.qty })); return { tk, n: ordIn.length, net: nettingRows(ordIn).reverse(), netO: nettingOrders(ordIn).sort((x, y) => (y.price ?? 1e12) - (x.price ?? 1e12)) }; }); // v28.180: 가격 높은 순(MOC 맨 위)
   const netO = [].concat(...NT.map(x => x.netO));
   const buyAmt = all.filter(o => o.side === 'B').reduce((a, o) => a + o.price * o.qty, 0); const buyBy = tk => all.filter(o => o.side === 'B' && o.tk === tk).reduce((a, o) => a + o.price * o.qty, 0);
+  { // v28.183: 마지막 거래일 체결 결과
+    const F = []; L.per.forEach((p, i) => (p.tl || []).forEach(e => { if (e.ymd === L.end) F.push(Object.assign({ who: slotName(p.x.slot), ci: i, tk: p.tk }, e)); }));
+    F.sort((x, y) => (x.tk === y.tk ? 0 : x.tk === TK ? -1 : 1) || (x.act === y.act ? 0 : x.act === '매도' ? -1 : 1) || (+y.price || 0) - (+x.price || 0));
+    const tks = L.hasTQ ? [TK, 'TQQQ'] : [TK], agg = (tk, act) => { const a = F.filter(e => e.tk === tk && (act === '매수' ? e.act === '매수' : e.act !== '매수')); return { n: a.length, q: a.reduce((t, e) => t + (+e.qty || 0), 0), m: a.reduce((t, e) => t + (+e.price || 0) * (+e.qty || 0), 0) }; };
+    const sumTxt = tks.map(tk => { const B = agg(tk, '매수'), S = agg(tk, '매도'), nq = B.q - S.q; return `<span style="margin-right:10px">${L.hasTQ ? `<b${tk === 'TQQQ' ? ' style="color:#F5B942"' : ''}>${tk}</b> ` : ''}종가 ${nfmt(tk === 'TQQQ' ? L.tqc : L.lc)} · <span class="buy">매수 ${B.q}주 ${money(B.m)}</span> · <span class="sell">매도 ${S.q}주 ${money(S.m)}</span> · 순 <b class="${nq > 0 ? 'acc' : nq < 0 ? 'neg' : 'dim'}">${nq > 0 ? '+' : ''}${nq}주</b></span>`; }).join('');
+    h += `<div class="sec"><h3>${ymdFmt(L.end)} 체결 결과 <span class="small muted">마지막 거래일 · 엔진 계산 기준 · ${F.length}건</span></h3><div class="small" style="margin:-2px 0 4px">${sumTxt}</div>
+    <div class="tw"><table class="t ord"><tr><th class="l">매매법</th>${L.hasTQ ? '<th class="l">종목</th>' : ''}<th class="l">구분</th><th class="l">티어</th><th class="l">사유</th><th>가격</th><th>수량</th><th>금액</th></tr>
+    ${F.length ? F.map(e => `<tr><td class="l tx" style="color:${COLORS[e.ci % COLORS.length]}">${esc(e.who)}</td>${L.hasTQ ? `<td class="l" style="font-weight:700;${e.tk === 'TQQQ' ? 'color:#F5B942' : ''}">${e.tk}</td>` : ''}<td class="l ${e.act === '매수' ? 'buy' : 'sell'}">${e.act}</td><td class="l">${e.tier ?? ''}</td><td class="l tx small muted">${esc(e.reason || '')}</td><td>${nfmt(e.price)}</td><td>${e.qty}</td><td>${money((+e.price || 0) * (+e.qty || 0))}</td></tr>`).join('') : `<tr><td colspan="${L.hasTQ ? 8 : 7}" class="l tx muted">체결 없음</td></tr>`}</table></div></div>`; }
   h += `<div class="grid m1" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)"><div class="sec"><h3>${ymdFmt(L.nm.ymd)} 주문 (${L.end === lastYmd() ? '다음 거래일' : '그다음 거래일'}) <span class="small muted">매수 LOC 합 ${money(buyAmt)}${L.hasTQ ? ` (${TK} ${money(buyBy(TK))} · TQQQ ${money(buyBy('TQQQ'))})` : ''} · 모드 ${L.nm.known ? '확정' : '계산'}${L.nm.newWeek ? ' · 새 주 시작' : ''}</span></h3>
     <div class="tw"><table class="t ord"><tr><th class="l">매매법</th>${L.hasTQ ? '<th class="l">종목</th>' : ''}<th class="l">구분</th><th class="l">티어</th><th class="l">유형</th><th>가격</th><th>수량</th><th>금액</th><th class="l">메모</th></tr>
     ${all.length ? all.map(o => `<tr><td class="l tx" style="color:${COLORS[o.ci % COLORS.length]}">${esc(o.who)}</td>${L.hasTQ ? `<td class="l" style="font-weight:700;${o.tk === 'TQQQ' ? 'color:#F5B942' : ''}">${o.tk}</td>` : ''}<td class="l ${o.side === 'B' ? 'buy' : 'sell'}">${o.side === 'B' ? '매수' : '매도'}</td><td class="l">${o.tier}</td><td class="l">${o.type}</td><td>${o.price != null ? nfmt(o.price) : '—'}</td><td>${o.qty}</td><td>${o.price != null ? money(o.price * o.qty) : '—'}</td><td class="l tx small muted">${esc(o.note || '')}</td></tr>`).join('') : `<tr><td colspan="${L.hasTQ ? 9 : 8}" class="l tx muted">주문 없음</td></tr>`}</table></div>
